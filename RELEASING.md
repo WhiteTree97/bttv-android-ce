@@ -6,6 +6,15 @@ repository is [WhiteTree97/bttv-android-ce](https://github.com/WhiteTree97/bttv-
 Published CE beta releases are listed on the [releases page](https://github.com/WhiteTree97/bttv-android-ce/releases),
 which includes prereleases; do not direct CE users to the original project's downloads.
 
+> **0.45.0-beta and later:** releases are built from the Twitch 32.0.0 port, not from the 31.2.0
+> pipeline described below. They keep the published identity (package `tv.twitch.bttvandroid.app`,
+> release certificate `C03ABF50F3E83F3976BEC5FB8D52FEC4D55DE70AED694F65AE6A450B412CCA15`) and a
+> higher versionCode (0.45.0-beta: `1208000350`). Both in-app updaters accept a release only if it has
+> exactly one uploaded APK, a GitHub SHA-256 digest and a `vX.Y.Z[-pre]` tag equal to the APK's
+> versionName. Do not add a `bttv-update` metadata block to 32.0-based releases: the 0.44.x updater
+> rejects metadata for a non-31.x Twitch base and only accepts plain releases. Every release must keep
+> all native library names of the previous release, including `lib/*/libglide-webp.so`.
+
 This document describes maintainer gates, not permission to publish a release.
 The application remains `tv.twitch.bttvandroid.app`, version `0.44.2-beta`,
 versionCode `1208000341`, minSdk 29 and targetSdk 36. This private candidate is
