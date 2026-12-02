@@ -1,6 +1,26 @@
 # Changelog
 
 # Unreleased (master)
+
+# 0.45.0-beta
+- Port to Twitch 32.0.0 (React Native and Hermes) with Android 9+, ARM64 and ARMv7 support.
+- Same app and signing identity as 0.44.2-beta: installs over it and keeps your login and settings;
+  the 0.44.2-beta in-app updater offers this release.
+- BTTV, FFZ and 7TV emotes in live chat, the native emote picker, autocomplete, Frequently Used and
+  emote details, including animated GIF and WebP emotes.
+- Four animation modes (Animate forever, Animate, Static, Disabled), now also applied to autocomplete
+  previews. Reduce Motion and backgrounding pause animations.
+- BTTV, FFZ and Chatterino badges; Split Chat; Highlight Keywords; Chat Blacklist; Always Show Chat
+  Timestamps; Show Deleted Messages; Anonymous Chat; Sleep Timer.
+- Automatic bonus Channel Points and Hide Twitch Stories.
+- Optional browser checkout for Bits and for subscriptions and gifts, each off by default.
+- BTTV CE Settings and player Quick Settings.
+- Manual and optional automatic update checks against this repository, with verified,
+  user-confirmed installation through Android's installer.
+- Known issue: chat can occasionally stop following new messages ("More messages below"), as in
+  the official Twitch 32.0 app.
+
+# 0.44.2-beta
 - Port to Twitch 31.2.0 with Android 10+, ARM64 and ARMv7 support.
 - Restore BTTV/FFZ/7TV live-chat emotes, native picker and autocomplete integration.
 - Restore chat features and BTTV main/stream quick settings.

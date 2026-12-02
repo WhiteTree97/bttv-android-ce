@@ -8,8 +8,8 @@
 # BTTV Android CE
 
 **BTTV Android CE** is an unofficial, independently community-maintained
-continuation of [BTTV Android][upstream-project], based on the Twitch 31.2.0
-port. It adds BetterTTV, FrankerFaceZ and 7TV emotes to the Twitch Android
+continuation of [BTTV Android][upstream-project], based on **Twitch 32.0.0**
+(since 0.45.0-beta). It adds BetterTTV, FrankerFaceZ and 7TV emotes to the Twitch Android
 Mobile<sup><a href="#no-tv">1</a></sup> app. It is not an official upstream BTTV
 release and is not endorsed by the original maintainers.
 
@@ -33,9 +33,10 @@ not presented as CE-managed support or translation services.
 ### Emotes
 
 - BTTV, FFZ and 7TV global and channel emotes
-- Animated GIF and WebP emotes
+- Animated GIF and WebP emotes, including long 7TV animations
+- Four animation modes: Animate forever, Animate (follows Twitch's Animated Emotes setting), Static and Disabled
 - Third-party emotes in the native emote picker
-- Emote autocomplete
+- Emote autocomplete, with the same animation modes
 - Frequently Used emotes
 - Emote details
 
@@ -45,7 +46,7 @@ not presented as CE-managed support or translation services.
 - Show Deleted Messages
 - Highlight Keywords
 - Chat Blacklist
-- Chat Timestamps
+- Always Show Chat Timestamps
 - BTTV, FFZ and Chatterino Badges
 - Anonymous Chat
 
@@ -54,12 +55,14 @@ not presented as CE-managed support or translation services.
 - Auto-Claim Bonus Channel Points
 - Sleep Timer
 - Hide Stories
-- BTTV Settings and Stream Quick Settings
-- Manual and Automatic Update Checking
-- Optional Browser Links for Bits, Subscriptions and Gifts
+- BTTV CE Settings and player Quick Settings
+- Manual and automatic update checking, with verified, user-confirmed installation
+- Optional browser checkout for Bits and for subscriptions and gifts (each off by default)
 
 ## Known issues
 
+- Rarely, chat stops following new messages and shows "More messages below" while you are not
+  scrolling. This also happens in the official Twitch 32.0 app. Tap the footer to resume.
 - Anonymous Chat is read-only. Enabling or disabling it requires restarting the app.
 - 7TV zero-width emotes are not supported.
 - Personal emotes are not currently supported.
@@ -68,24 +71,38 @@ not presented as CE-managed support or translation services.
 
 # Install
 
+Requires Android 9 or later on an ARM64 or ARMv7 device.
+
 1. Skim through this [guide on how to enable third-party app installations][enable-guide].
-2. Go to the [CE releases][latest-release] page, including published beta/prerelease
-   releases, and download the CE APK attached to the chosen release. If no APK
-   is listed, no CE download is available there; do not substitute an upstream
-   APK or an unsigned intermediate. BTTV Android CE can periodically check for new releases. Automatic update checking can be
-   enabled or disabled in BTTV Android CE Settings. Downloading and installing updates
-   requires confirmation. CE updates come from `WhiteTree97/bttv-android-ce`.
-   A different signing certificate cannot update an existing upstream/test-signed
-   installation in place. Review the [signing and migration requirements](RELEASING.md)
-   before choosing an installation path; this guide does not authorize wiping app data.
+2. Go to the [CE releases][latest-release] page and download the single APK attached to the
+   latest release (`BTTV-Android-CE-v<version>.apk`). If no APK is listed, no CE download is
+   available there. Do not substitute an upstream APK or an unsigned intermediate.
 
    [![How to download][howtodl]][latest-release]
+
+BTTV Android CE installs alongside the official Twitch app (package `tv.twitch.bttvandroid.app`).
+
+## Updating
+
+- BTTV Android CE checks `WhiteTree97/bttv-android-ce` for new releases. Automatic checks can be
+  turned on or off in BTTV CE Settings → Updates & About, and you can check manually there.
+- An update is only installed after you confirm it. It must be the same app, signed by the same
+  release key, with a higher version. Android's own installer prompt does the installation.
+- **0.44.2-beta → 0.45.0-beta:** your current in-app updater offers 0.45.0-beta. Your login and
+  settings are kept. You can also install the APK manually over the existing app.
+- Release signing certificate SHA-256:
+  `C03ABF50F3E83F3976BEC5FB8D52FEC4D55DE70AED694F65AE6A450B412CCA15`. An APK signed with a
+  different key cannot update an existing installation in place.
 
 3. (Optional) Prevent Twitch from opening when you interact with twitch.tv links:
    Long-press on the Twitch App -> "App Info" -> "Advanced" -> "Open by default"
    -> "Open supported links" -> "Ask every time" (might vary depending on OEM).
 
 # Build it yourself
+
+> **Note:** the build instructions below are for the **Twitch 31.2.0 line (0.44.x)**. Releases from
+> 0.45.0-beta onward are built from the Twitch 32.0.0 port, whose build tooling is not part of this
+> repository yet.
 
 > This patch is meant to be applied to version **31.2.0 (3102006)** of the official Twitch Android app.
 > Make sure you use the correct version before creating an issue!
@@ -227,7 +244,7 @@ Made with ♥️ by [@FoseFx](https://github.com/FoseFx) and contributors. MIT L
 [ce-issues]: https://github.com/WhiteTree97/bttv-android-ce/issues
 [upstream-project]: https://github.com/bttv-android/bttv
 [bttv-version]: https://img.shields.io/github/v/release/WhiteTree97/bttv-android-ce?include_prereleases&style=flat-square
-[base-version]: https://img.shields.io/badge/build%20on-v31.2.0-blueviolet?style=flat-square
+[base-version]: https://img.shields.io/badge/build%20on-v32.0.0-blueviolet?style=flat-square
 [downloads-latest]: https://img.shields.io/github/downloads-pre/WhiteTree97/bttv-android-ce/latest/total?color=yellow&style=flat-square
 [downloads-total]: https://img.shields.io/github/downloads/WhiteTree97/bttv-android-ce/total?color=yellowgreen&label=downloads%20total&style=flat-square
 [latest-release]: https://github.com/WhiteTree97/bttv-android-ce/releases
