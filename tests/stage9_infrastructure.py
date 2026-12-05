@@ -63,7 +63,14 @@ class Infrastructure(unittest.TestCase):
         self.assertIn('unofficial, independently community-maintained',current)
         self.assertIn('[![Hero image][hero-img]][hero-img]',current)
         gallery = original[original.index('## Contributors ✨'):]
-        self.assertEqual(gallery, current[current.index('## Contributors ✨'):current.index('\n## Acknowledgments')])
+        mine = current[current.index('## Contributors ✨'):current.index('\n## Third-party notices')]
+        cell = r'      <td align="center".*?</td>\n'
+        cells, mine_cells = re.findall(cell, gallery), re.findall(cell, mine)
+        # the CE maintainer leads the gallery; every original credit follows unchanged and in order
+        self.assertIn('https://github.com/WhiteTree97', mine_cells[0])
+        self.assertEqual(cells, mine_cells[1:])
+        rows = lambda text: re.sub(r'    <tr>\n(?:' + cell + r')+    </tr>\n', '', text)
+        self.assertEqual(rows(gallery), rows(mine))
         for line in original.splitlines():
             if re.match(r'^\[[^]]+\]: ', line):
                 if line.startswith(('[license-badge]:','[bttv-version]:','[downloads-latest]:','[downloads-total]:','[latest-release]:')):
@@ -77,9 +84,9 @@ class Infrastructure(unittest.TestCase):
                 if line.startswith('[discord-badge]: '):
                     line=line.replace('label=discord&','label=upstream%20discord&')
                 if line.startswith('[base-version]: '):
-                    line=line.replace('build%20on-v19.0.1-', 'build%20on-v31.2.0-')
+                    line=line.replace('build%20on-v19.0.1-', 'build%20on-v32.3.0-')
                 self.assertIn(line, current)
-        self.assertIn('31.2.0 (3102006)', current)
+        self.assertIn('32.3.0 (3203006)', current)
         self.assertNotIn('Watch Parties', current)
         self.assertNotIn('C:\\BTTV', current)
         self.assertNotIn('Stage 8', current)
@@ -308,11 +315,10 @@ exec /bin/mv "$@"
                         self.assertNotIn('--ks',args)
 
     def test_manual_tool_path_limitation_documented(self):
-        for name in ['README.md', 'RELEASING.md']:
-            text=(ROOT/name).read_text()
-            self.assertIn('SDK and build-tool installation paths without\nspaces or other whitespace',text)
-        readme=(ROOT/'README.md').read_text()
-        self.assertLess(readme.index('SDK and build-tool installation paths without'),readme.index('sdkmanager --sdk_root='))
+        # The inherited 31.2.0 pipeline (RELEASING.md) keeps this limitation; the README documents the
+        # Twitch 32.3.0 build kit, which has no such restriction.
+        text=(ROOT/'RELEASING.md').read_text()
+        self.assertIn('SDK and build-tool installation paths without\nspaces or other whitespace',text)
 
 
 class InputValidation(unittest.TestCase):

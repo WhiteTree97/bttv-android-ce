@@ -6,6 +6,16 @@
   "commit": false,
   "contributors": [
     {
+      "login": "WhiteTree97",
+      "name": "WhiteTree97",
+      "avatar_url": "https://avatars.githubusercontent.com/u/117411666?v=4",
+      "profile": "https://github.com/WhiteTree97",
+      "contributions": [
+        "maintenance",
+        "code"
+      ]
+    },
+    {
       "login": "FoseFx",
       "name": "Max Baumann",
       "avatar_url": "https://avatars.githubusercontent.com/u/22842759?v=4",

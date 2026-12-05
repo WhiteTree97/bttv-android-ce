@@ -34,12 +34,12 @@ class CommunityBranding(unittest.TestCase):
             self.assertIn('/' + REPO, links[key])
         self.assertIn('include_prereleases', links['bttv-version'])
         self.assertIn('/downloads-pre/', links['downloads-latest'])
-        self.assertIn('build%20on-v32.0.0-blueviolet?style=flat-square', links['base-version'])
+        self.assertIn('build%20on-v32.3.0-blueviolet?style=flat-square', links['base-version'])
         self.assertEqual(links['upstream-project'], 'https://github.com/bttv-android/bttv')
         self.assertIn('original BTTV community', doc)
 
     def test_attribution_license_assets_and_history_preserved(self):
-        paths = ['LICENSE', 'THIRD_PARTY_NOTICES.md', '.all-contributorsrc',
+        paths = ['LICENSE', 'THIRD_PARTY_NOTICES.md',
                  'mod/app/src/main/res/raw/bttv_third_party_notices.txt']
         tracked = subprocess.check_output(['git', 'ls-files', '.github'], cwd=ROOT).decode().splitlines()
         paths += [p for p in tracked if p.endswith(('.png', '.jpg', '.webp', '.svg'))]
@@ -49,9 +49,18 @@ class CommunityBranding(unittest.TestCase):
                     self.assertEqual((ROOT / path).read_bytes(), before(path))
                     continue
                 self.assertEqual(before_webp_remediation(path, read(path)).encode(), before(path).replace(b'\r\n', b'\n'))
+        credits, previous = json.loads(read('.all-contributorsrc')), json.loads(before('.all-contributorsrc'))
+        self.assertEqual(credits['contributors'][0]['login'], 'WhiteTree97')
+        self.assertEqual(credits['contributors'][1:], previous['contributors'])
+        self.assertEqual({k: v for k, v in credits.items() if k != 'contributors'},
+                         {k: v for k, v in previous.items() if k != 'contributors'})
         old = before('README.md').decode()
         current = read('README.md')
-        self.assertEqual(old[old.index('## Contributors ✨'):], current[current.index('## Contributors ✨'):])
+        cell = r'      <td align="center".*?</td>\n'
+        old_cells = re.findall(cell, old[old.index('## Contributors ✨'):])
+        new_cells = re.findall(cell, current[current.index('## Contributors ✨'):])
+        self.assertIn('https://github.com/WhiteTree97', new_cells[0])
+        self.assertEqual(old_cells, new_cells[1:])
         self.assertIn('Made with ♥️ by [@FoseFx](https://github.com/FoseFx) and contributors. MIT License.', current)
 
     def test_user_support_routes_to_ce(self):

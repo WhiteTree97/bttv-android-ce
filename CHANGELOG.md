@@ -2,6 +2,19 @@
 
 # Unreleased (master)
 
+# 0.46.0-beta
+- Update to Twitch 32.3.0 (Android 9+, ARM64 and ARMv7).
+- Same app and signing identity: installs over 0.45.0-beta and 0.44.2-beta and keeps your login and
+  settings; the in-app updater offers this release.
+- BTTV, FFZ and 7TV emotes are back inside Twitch's redesigned emote picker, with its new pinned
+  section headers.
+- Show Deleted Messages works again with Twitch 32.3.0's chat rows.
+- Fix chat occasionally stopping with "More messages below" while you are not scrolling: offset
+  changes caused by old messages leaving the list no longer pause chat. Scrolling up still pauses.
+- Twitch 32.3.0 itself now shows some deleted messages struck through with the moderator's name.
+- Credits now name the BTTV Android CE maintainer.
+- The build instructions now rebuild this release from Twitch 32.3.0 (`port/twitch-32.3.0`).
+
 # 0.45.0-beta
 - Port to Twitch 32.0.0 (React Native and Hermes) with Android 9+, ARM64 and ARMv7 support.
 - Same app and signing identity as 0.44.2-beta: installs over it and keeps your login and settings;

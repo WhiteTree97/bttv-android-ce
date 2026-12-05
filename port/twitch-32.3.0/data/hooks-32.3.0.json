@@ -1,0 +1,346 @@
+{
+ "note": "BTTV CE hooks for Twitch 32.3.0 (3203006). Each op inserts snippet lines next to the Nth occurrence of an exact (trimmed) anchor line inside one method. Every touched method is pinned by the SHA-256 of its stock text (filled by apply_hooks.py --pin). Labels starting with :bttv_ are CE-owned; any other label must already exist in the stock method.",
+ "methods": [
+  {
+   "class": "Ltv/twitch/android/feature/discovery/feed/rn/bridge/TwitchUserSettingsModule;",
+   "method": "getSetting(Ljava/lang/String;)Ljava/lang/String;",
+   "feature": "timestamps preference read",
+   "ops": [
+    {
+     "anchor": ".end annotation",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "invoke-virtual {p0}, Ltv/twitch/android/feature/discovery/feed/rn/runtime/HostOwnedReactModule;->getReactContext()Lcom/facebook/react/bridge/ReactApplicationContext;",
+      "move-result-object v0",
+      "invoke-static {v0, p1}, Lbttv/port/TimestampPreferences;->get(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+      "move-result-object v0",
+      "if-eqz v0, :bttv_get_stock",
+      "return-object v0",
+      ":bttv_get_stock"
+     ]
+    }
+   ],
+   "stockSha256": "1A8082A6921E074BFE19B1A0C4F24D5A20CC9F32A89E9E263113D16F9E012903"
+  },
+  {
+   "class": "Ltv/twitch/android/feature/discovery/feed/rn/bridge/TwitchUserSettingsModule;",
+   "method": "setSetting(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V",
+   "feature": "timestamps preference write",
+   "ops": [
+    {
+     "anchor": ":try_start_0",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "invoke-virtual {p0}, Ltv/twitch/android/feature/discovery/feed/rn/runtime/HostOwnedReactModule;->getReactContext()Lcom/facebook/react/bridge/ReactApplicationContext;",
+      "move-result-object v0",
+      "invoke-static {v0, p1, p2}, Lbttv/port/TimestampPreferences;->set(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z",
+      "move-result v0",
+      "if-eqz v0, :bttv_set_stock",
+      "const/4 v0, 0x0",
+      "invoke-interface {p3, v0}, Lcom/facebook/react/bridge/Promise;->resolve(Ljava/lang/Object;)V",
+      "return-void",
+      ":bttv_set_stock"
+     ]
+    }
+   ],
+   "stockSha256": "16D9149E8DD9DF6034BF78984D0840C94E72472AE21C6C9C91E5E8C1C2394DC4"
+  },
+  {
+   "class": "Ltv/twitch/android/feature/discovery/feed/rn/runtime/RNReactHostFactory;",
+   "method": "createHotUpdaterHost(Landroid/content/Context;Ljava/util/List;Ltv/twitch/android/feature/discovery/feed/rn/runtime/RNSourceSelection;)La8w;",
+   "feature": "CE prelude loader",
+   "ops": [
+    {
+     "anchor": "sget-object v5, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;",
+     "occurrence": 1,
+     "where": "before",
+     "lines": [
+      "invoke-static {p1, p3, v4}, Lbttv/port/TimestampBundle;->wrap(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;",
+      "move-result-object v4"
+     ]
+    }
+   ],
+   "stockSha256": "557E8ACF10A2B5EB5DE152A996DCBFC60B3399E4153F8B2055ED4FDE4B64BA0F"
+  },
+  {
+   "class": "Ltv/twitch/android/feature/discovery/feed/rn/runtime/TwitchRNHost;",
+   "method": "buildOrGetReactHost(Landroid/content/Context;)La8w;",
+   "feature": "CE React package (WebP views, CE native modules)",
+   "ops": [
+    {
+     "anchor": "invoke-virtual {v3}, Lcom/facebook/react/PackageList;->getPackages()Ljava/util/ArrayList;",
+     "occurrence": 1,
+     "where": "after",
+     "skip": 1,
+     "lines": [
+      "invoke-static {v3}, LBttv32WebPPackage;->install(Ljava/util/ArrayList;)V"
+     ]
+    }
+   ],
+   "stockSha256": "BAC8D0D557CC8323088CAA559A4025D8074AE7EA6AA284C4664735C18D372512"
+  },
+  {
+   "class": "Lr4;",
+   "method": "m(Landroidx/recyclerview/widget/i;I)V",
+   "feature": "Live stories binding",
+   "ops": [
+    {
+     "anchor": "invoke-virtual {p1, p0}, Ls4;->u(Lytw;)V",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "instance-of p2, p0, Lx220;",
+      "if-eqz p2, :cond_0",
+      "iget-object p2, p1, Landroidx/recyclerview/widget/i;->a:Landroid/view/View;",
+      "invoke-static {p2}, Lbttv/port/NativeLiveStories;->bind(Landroid/view/View;)V"
+     ]
+    }
+   ],
+   "stockSha256": "50107DA0085E3DB02446237D36A2C7043B14E0A3D877F776EDF936EBB2142E36"
+  },
+  {
+   "class": "Lv8w;",
+   "method": "c(Ljava/lang/String;Ljava/lang/Throwable;)V",
+   "feature": "picker poster release (failure)",
+   "ops": [
+    {
+     "anchor": ".locals 10",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "iget-object v0, p0, Lv8w;->e:Lw8w;",
+      "invoke-static {v0, p1}, Lbttv/stage32h7/PickerPoster;->released(Landroid/view/View;Ljava/lang/String;)V"
+     ]
+    }
+   ],
+   "stockSha256": "A53674CD9ADACE6C452043180FCA01734FF6D60BAF97315A6BA96764CF47CD0E"
+  },
+  {
+   "class": "Lv8w;",
+   "method": "d(Ljava/lang/String;)V",
+   "feature": "picker poster release",
+   "locals": 1,
+   "ops": [
+    {
+     "anchor": ".locals 1",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "iget-object v0, p0, Lv8w;->e:Lw8w;",
+      "invoke-static {v0, p1}, Lbttv/stage32h7/PickerPoster;->released(Landroid/view/View;Ljava/lang/String;)V"
+     ]
+    }
+   ],
+   "stockSha256": "1BFCF9C6320B7A40D06F748A723CE060E77A93DF4B8E8A04307F3DF6699BE14B"
+  },
+  {
+   "class": "Lv8w;",
+   "method": "p(Ljava/lang/String;Lxhl;Landroid/graphics/drawable/Animatable;)V",
+   "feature": "picker poster watch; 32.3.0 backend is c11: key = d11.e (iu2 renderer) or the backend itself (SkipOnMissBackend)",
+   "ops": [
+    {
+     "anchor": ".locals 10",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "instance-of v0, p3, Lyy0;",
+      "if-eqz v0, :bttv_watch_end",
+      "iget-object v0, p0, Lv8w;->e:Lw8w;",
+      "iget-object v1, v0, Lw8w;->k:Lqjl;",
+      "if-eqz v1, :bttv_watch_end",
+      "iget-object v1, v1, Lqjl;->a:Ljava/lang/String;",
+      "move-object v2, p3",
+      "check-cast v2, Lyy0;",
+      "iget-object v2, v2, Lyy0;->a:Lc11;",
+      "if-eqz v2, :bttv_watch_end",
+      "instance-of v3, v2, Ld11;",
+      "if-eqz v3, :bttv_watch_key",
+      "check-cast v2, Ld11;",
+      "iget-object v2, v2, Ld11;->e:Liu2;",
+      ":bttv_watch_key",
+      "invoke-static {v0, p1, v1, v2}, Lbttv/stage32h7/PickerPoster;->watch(Landroid/view/View;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V",
+      ":bttv_watch_end"
+     ]
+    }
+   ],
+   "stockSha256": "02E3164913D42855A5FA15DD63B53B628E77D00BB2F25DA97EB16E362D415113"
+  },
+  {
+   "class": "Liu2;",
+   "method": "a(ILuyc;Landroid/graphics/Canvas;I)Z",
+   "feature": "picker poster frame capture",
+   "ops": [
+    {
+     "anchor": ":goto_0",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "invoke-static {p0, v0}, Lbttv/stage32h7/PickerPoster;->rendered(Ljava/lang/Object;Landroid/graphics/Bitmap;)V"
+     ]
+    }
+   ],
+   "stockSha256": "040256549A939E18A8F86ED880CA7065E7AA6105990E831DD2805174C5385831"
+  },
+  {
+   "class": "Liu2;",
+   "method": "b(Landroid/graphics/Canvas;II)Z",
+   "feature": "picker poster frame capture (v5 free until its next write)",
+   "ops": [
+    {
+     "anchor": "check-cast p3, Landroid/graphics/Bitmap;",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "move-object v5, p0"
+     ]
+    },
+    {
+     "anchor": ":goto_1",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "invoke-static {v5, p3}, Lbttv/stage32h7/PickerPoster;->rendered(Ljava/lang/Object;Landroid/graphics/Bitmap;)V"
+     ]
+    }
+   ],
+   "stockSha256": "7CFF28FE0490E8332570802975979656DC920152763EFF35E3D8B4E86707580F"
+  },
+  {
+   "class": "Ltv/twitch/android/feature/discovery/feed/rn/runtime/SkipOnMissBackend;",
+   "method": "drawFrame(Landroid/graphics/drawable/Drawable;Landroid/graphics/Canvas;I)Z",
+   "feature": "picker poster frame capture, new 32.3.0 per-image backend",
+   "ops": [
+    {
+     "anchor": "iget-object p1, p0, Ltv/twitch/android/feature/discovery/feed/rn/runtime/SkipOnMissBackend;->paint:Landroid/graphics/Paint;",
+     "occurrence": 1,
+     "where": "before",
+     "lines": [
+      "invoke-static {p0, v1}, Lbttv/stage32h7/PickerPoster;->rendered(Ljava/lang/Object;Landroid/graphics/Bitmap;)V"
+     ]
+    },
+    {
+     "anchor": "iget-object p0, p0, Ltv/twitch/android/feature/discovery/feed/rn/runtime/SkipOnMissBackend;->paint:Landroid/graphics/Paint;",
+     "occurrence": 1,
+     "where": "before",
+     "lines": [
+      "invoke-static {p0, v7}, Lbttv/stage32h7/PickerPoster;->rendered(Ljava/lang/Object;Landroid/graphics/Bitmap;)V"
+     ]
+    },
+    {
+     "anchor": "iput p3, p0, Ltv/twitch/android/feature/discovery/feed/rn/runtime/SkipOnMissBackend;->lastRendered:I",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "if-eqz p1, :bttv_frame_missed",
+      "invoke-static {p0, v7}, Lbttv/stage32h7/PickerPoster;->rendered(Ljava/lang/Object;Landroid/graphics/Bitmap;)V",
+      ":bttv_frame_missed"
+     ]
+    }
+   ],
+   "stockSha256": "878A13936801C7979BBA32ACE4D76AC22C1DE33FE4F68D5E5BEBC4197A3842B5"
+  },
+  {
+   "class": "Lj5e;",
+   "method": "x(Lh5e;)V",
+   "feature": "Hide Twitch Stories",
+   "ops": [
+    {
+     "anchor": "iget-boolean v1, p1, Lh5e;->a:Z",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "iget-object v2, p0, Ltv/twitch/android/core/mvp/viewdelegate/BaseViewDelegate;->a:Landroid/content/Context;",
+      "invoke-static {p0, p1, v2, v1}, Lbttv/port/SettingsParity;->stories(Lbttv/port/SettingsParity$StoryOwner;Ljava/lang/Object;Landroid/content/Context;Z)Z",
+      "move-result v1"
+     ]
+    }
+   ],
+   "stockSha256": "E761D10B0255A4B003D9DCD3829E1D3C5C36DAA9F88A778FC312A4E31AD76583"
+  },
+  {
+   "class": "Lsjo;",
+   "method": "t2()V",
+   "feature": "BTTV CE row in main Settings",
+   "ops": [
+    {
+     "anchor": "invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "invoke-static {v0}, Lbttv/port/SettingsEntry;->appendLegacy(Ljava/util/ArrayList;)V"
+     ]
+    }
+   ],
+   "stockSha256": "1494418242B3A41E35DA7FC2E6635463561805E1A0FB4C735B1F11C105AF949D"
+  },
+  {
+   "class": "Lpm2;",
+   "method": "E(Lpj20;)V",
+   "feature": "BTTV CE settings click",
+   "ops": [
+    {
+     "anchor": ":pswitch_0",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "invoke-static {p0, p1}, Lbttv/port/SettingsEntry;->openLegacy(Lpm2;Lpj20;)V"
+     ]
+    }
+   ],
+   "stockSha256": "DA4B1465E4B397E3645667BAC63801107C6A6D93845E502CE0D599444B5DC299"
+  },
+  {
+   "class": "Lljd;",
+   "method": "t(ZLvji;Lvji;Lvji;Lvji;Lvji;Lvji;Lvji;Lcx9;I)V",
+   "feature": "BTTV CE settings row (Compose)",
+   "ops": [
+    {
+     "anchor": "invoke-static/range {v2 .. v9}, Lljd;->r(Ljava/lang/String;Ljava/lang/String;Lvji;ILf5x;Lcx9;II)V",
+     "occurrence": 2,
+     "where": "after",
+     "lines": [
+      "invoke-static {v7}, Lbttv/port/SettingsEntry;->draw(Lcx9;)V"
+     ]
+    }
+   ],
+   "stockSha256": "10CDC321FD84A7996B155918FBBAAC24FDED14541C98FA73BDF5A09DF84BB354"
+  },
+  {
+   "class": "La56;",
+   "method": "b(La56;Landroid/content/Context;Lo26;Lunp;ZLb96;ZLtv/twitch/android/core/mvp/viewdelegate/EventDispatcher;ZI)Lk86;",
+   "feature": "chat timestamps",
+   "ops": [
+    {
+     "anchor": ".locals 25",
+     "occurrence": 1,
+     "where": "after",
+     "lines": [
+      "move-object/from16 v0, p1",
+      "move/from16 v1, p6",
+      "invoke-static {v0, v1}, Lbttv/port/ChatTimestamps;->shouldShow(Landroid/content/Context;Z)Z",
+      "move-result p6"
+     ]
+    }
+   ],
+   "stockSha256": "0030BA544D388A5614612DE02A3D44ED1088CC33956F47D3413000E4071EE400"
+  }
+ ],
+ "classes": [
+  {
+   "class": "Lj5e;",
+   "feature": "Hide Twitch Stories owner",
+   "implements": "Lbttv/port/SettingsParity$StoryOwner;",
+   "method": [
+    ".method public final bttvRebindStories(Ljava/lang/Object;)V",
+    "    .locals 0",
+    "    check-cast p1, Lh5e;",
+    "    invoke-virtual {p0, p1}, Lj5e;->x(Lh5e;)V",
+    "    return-void",
+    ".end method"
+   ],
+   "stockSha256": "1A761A3A4059E89B9C814A09FD39C2F6FBC1C59EAC1F11886F03ED2D46A9DA61"
+  }
+ ]
+}
