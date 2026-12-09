@@ -1,0 +1,31 @@
+{
+ "note": "BTTV CE: Twitch 32.3.0 -> 32.4.0 names used by the CE classes (stage 35C). Classes are rewritten in one simultaneous pass; members first.",
+ "classes": {
+  "Laq80;": "Lzz70;",
+  "Larx;": "Lpsx;",
+  "Lblz;": "Lwmz;",
+  "Lcx9;": "Lvx9;",
+  "Lgxf;": "Lhyf;",
+  "Li7f;": "Li8f;",
+  "Lijl;": "Lrkl;",
+  "Ljaw;": "Libw;",
+  "Ljq0;": "Luq0;",
+  "Lkjl;": "Ltkl;",
+  "Lnvi;": "Luwi;",
+  "Loji;": "Lvki;",
+  "Lom2;": "Lym2;",
+  "Lpj20;": "Lrl20;",
+  "Lpm2;": "Lzm2;",
+  "Lqil;": "Lzjl;",
+  "Lqm2;": "Lan2;",
+  "Ltlc;": "Lrmc;",
+  "Lu1;": "Lt1;",
+  "Luyc;": "Lszc;",
+  "Lvji;": "Lcli;",
+  "Lymc;": "Lxnc;"
+ },
+ "members": {
+  "Lljd;->r(Ljava/lang/String;Ljava/lang/String;Lvji;ILf5x;Lcx9;II)V": "Lgxd;->q(Ljava/lang/String;Ljava/lang/String;Lcli;ILq8x;Lvx9;II)V",
+  "Loji;->w()Lqil;": "Lvki;->v()Lzjl;"
+ }
+}

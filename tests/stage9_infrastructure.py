@@ -84,9 +84,9 @@ class Infrastructure(unittest.TestCase):
                 if line.startswith('[discord-badge]: '):
                     line=line.replace('label=discord&','label=upstream%20discord&')
                 if line.startswith('[base-version]: '):
-                    line=line.replace('build%20on-v19.0.1-', 'build%20on-v32.3.0-')
+                    line=line.replace('build%20on-v19.0.1-', 'build%20on-v32.4.0-')
                 self.assertIn(line, current)
-        self.assertIn('32.3.0 (3203006)', current)
+        self.assertIn('32.4.0 (3204006)', current)
         self.assertNotIn('Watch Parties', current)
         self.assertNotIn('C:\\BTTV', current)
         self.assertNotIn('Stage 8', current)
@@ -316,7 +316,7 @@ exec /bin/mv "$@"
 
     def test_manual_tool_path_limitation_documented(self):
         # The inherited 31.2.0 pipeline (RELEASING.md) keeps this limitation; the README documents the
-        # Twitch 32.3.0 build kit, which has no such restriction.
+        # Twitch 32.4.0 build kit, which has no such restriction.
         text=(ROOT/'RELEASING.md').read_text()
         self.assertIn('SDK and build-tool installation paths without\nspaces or other whitespace',text)
 

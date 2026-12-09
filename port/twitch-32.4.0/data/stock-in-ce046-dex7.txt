@@ -1,0 +1,5 @@
+# Twitch 32.3.0 classes that the 0.46.0-beta build relocated into DEX7 (stock code, not BTTV CE)
+La56;
+Lpm2;
+Lsjo;
+Lv8w;

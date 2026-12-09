@@ -2,4 +2,4 @@
 *.sh text eol=lf
 gradlew text eol=lf
 # build kit inputs are pinned by SHA-256: never convert line endings
-port/twitch-32.3.0/data/** -text
+port/twitch-32.4.0/data/** -text

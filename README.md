@@ -8,8 +8,8 @@
 # BTTV Android CE
 
 **BTTV Android CE** is an unofficial, independently community-maintained
-continuation of [BTTV Android][upstream-project], based on **Twitch 32.3.0**
-(since 0.46.0-beta). It adds BetterTTV, FrankerFaceZ and 7TV emotes to the Twitch Android
+continuation of [BTTV Android][upstream-project], based on **Twitch 32.4.0**
+(since 0.47.0-beta). It adds BetterTTV, FrankerFaceZ and 7TV emotes to the Twitch Android
 Mobile<sup><a href="#no-tv">1</a></sup> app. It is not an official upstream BTTV
 release and is not endorsed by the original maintainers.
 
@@ -57,7 +57,7 @@ not presented as CE-managed support or translation services.
 - Sleep Timer
 - Hide Stories
 - BTTV CE Settings and player Quick Settings
-- Manual and automatic update checking, with verified, user-confirmed installation
+- Manual and automatic update checking, with verified, user-confirmed installation and an update card below the status bar
 - Optional browser checkout for Bits and for subscriptions and gifts (each off by default)
 
 ## Known issues
@@ -87,9 +87,9 @@ BTTV Android CE installs alongside the official Twitch app (package `tv.twitch.b
   turned on or off in BTTV CE Settings → Updates & About, and you can check manually there.
 - An update is only installed after you confirm it. It must be the same app, signed by the same
   release key, with a higher version. Android's own installer prompt does the installation.
-- **0.45.0-beta → 0.46.0-beta:** your current in-app updater offers 0.46.0-beta. Your login and
-  settings are kept. You can also install the APK manually over the existing app. 0.44.2-beta
-  updates the same way.
+- **0.46.0-beta → 0.47.0-beta:** your current in-app updater offers 0.47.0-beta. Your login and
+  settings are kept. You can also install the APK manually over the existing app. 0.45.0-beta and
+  0.44.2-beta update the same way.
 - Release signing certificate SHA-256:
   `C03ABF50F3E83F3976BEC5FB8D52FEC4D55DE70AED694F65AE6A450B412CCA15`. An APK signed with a
   different key cannot update an existing installation in place.
@@ -100,13 +100,13 @@ BTTV Android CE installs alongside the official Twitch app (package `tv.twitch.b
 
 # Build it yourself
 
-> These instructions rebuild BTTV Android CE **0.46.0-beta** from version **32.3.0 (3203006)** of the
+> These instructions rebuild BTTV Android CE **0.47.0-beta** from version **32.4.0 (3204006)** of the
 > official Twitch Android app. Make sure you use the correct version before creating an issue!
 
-The build kit is in [port/twitch-32.3.0](port/twitch-32.3.0). It carries the BTTV CE classes and files of
-the published 0.45.0-beta release over to Twitch 32.3.0, applies the BTTV CE changes and checks every
+The build kit is in [port/twitch-32.4.0](port/twitch-32.4.0). It carries the BTTV CE classes and files of
+the published 0.46.0-beta release over to Twitch 32.4.0, applies the BTTV CE changes and checks every
 input and the result against the SHA-256 pins in
-[port/twitch-32.3.0/inputs.json](port/twitch-32.3.0/inputs.json). Nothing is downloaded for you.
+[port/twitch-32.4.0/inputs.json](port/twitch-32.4.0/inputs.json). Nothing is downloaded for you.
 The resulting app requires Android 9 or later and supports ARM64 and ARMv7.
 
 ## Prerequisites
@@ -114,10 +114,10 @@ The resulting app requires Android 9 or later and supports ARM64 and ARMv7.
 - Python 3.11 or later and a Java JDK 11 or later (`java` and `javac` on PATH). Windows, Linux and
   macOS work; about 6 GB of free disk space and 6 GB of RAM are needed.
 - [Apktool][apktool] **2.9.3** JAR and [APKEditor](https://github.com/REAndroid/APKEditor) **1.4.9** JAR.
-- The Twitch **32.3.0 (3203006)** bundle from a trusted source such as [APKMirror][apkmirror]
+- The Twitch **32.4.0 (3204006)** bundle from a trusted source such as [APKMirror][apkmirror]
   (`.apkm`, with the base, `arm64_v8a`, `armeabi_v7a`, `xxhdpi` and `xxxhdpi` APKs).
-- `BTTV-Android-CE-v0.45.0-beta.apk` from the
-  [0.45.0-beta release](https://github.com/WhiteTree97/bttv-android-ce/releases/tag/v0.45.0-beta).
+- `BTTV-Android-CE-v0.46.0-beta.apk` from the
+  [0.46.0-beta release](https://github.com/WhiteTree97/bttv-android-ce/releases/tag/v0.46.0-beta).
 - To sign: [Android SDK][sdk] Build Tools **36.0.0** (`apksigner`) and your own signing key.
 
 ## How to
@@ -126,26 +126,26 @@ The resulting app requires Android 9 or later and supports ARM64 and ARMv7.
 2. Build the unsigned APK (use `python` instead of `python3` on Windows):
 
    ```bash
-   python3 port/twitch-32.3.0/build.py \
-     --apkm tv.twitch.android.app_32.3.0-3203006.apkm \
-     --ce045 BTTV-Android-CE-v0.45.0-beta.apk \
+   python3 port/twitch-32.4.0/build.py \
+     --apkm tv.twitch.android.app_32.4.0-3204006.apkm \
+     --ce046 BTTV-Android-CE-v0.46.0-beta.apk \
      --apktool apktool_2.9.3.jar --apkeditor APKEditor-1.4.9.jar \
-     --work build-work --output BTTV-Android-CE-v0.46.0-beta-unsigned.apk
+     --work build-work --output BTTV-Android-CE-v0.47.0-beta-unsigned.apk
    ```
 
    The script stops if any input differs from its pin. On success it prints `PASS`: the output is
-   byte-identical to the unsigned build of the published 0.46.0-beta release. `build-work` and the
+   byte-identical to the unsigned build of the published 0.47.0-beta release. `build-work` and the
    output must not exist yet; delete `build-work` afterwards.
 3. Sign it with your own key (the output is already aligned for 16 KiB pages):
 
    ```bash
    apksigner sign --ks your-key.p12 --min-sdk-version 24 \
      --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
-     --out BTTV-Android-CE-v0.46.0-beta.apk BTTV-Android-CE-v0.46.0-beta-unsigned.apk
-   apksigner verify --verbose BTTV-Android-CE-v0.46.0-beta.apk
+     --out BTTV-Android-CE-v0.47.0-beta.apk BTTV-Android-CE-v0.47.0-beta-unsigned.apk
+   apksigner verify --verbose BTTV-Android-CE-v0.47.0-beta.apk
    ```
 
-   On Windows, [port/twitch-32.3.0/sign.ps1](port/twitch-32.3.0/sign.ps1) does the same with pinned
+   On Windows, [port/twitch-32.4.0/sign.ps1](port/twitch-32.4.0/sign.ps1) does the same with pinned
    Build Tools 36.0.0 hashes. `--min-sdk-version 24` only keeps the v2 signature that Android 9 needs;
    the app itself still requires Android 9.
 4. Transfer the APK to your device and [install it](https://www.wikihow.com/Install-APK-Files-from-a-PC-on-Android).
@@ -167,7 +167,7 @@ Made with ♥️ by [@FoseFx](https://github.com/FoseFx) and contributors. MIT L
 [ce-issues]: https://github.com/WhiteTree97/bttv-android-ce/issues
 [upstream-project]: https://github.com/bttv-android/bttv
 [bttv-version]: https://img.shields.io/github/v/release/WhiteTree97/bttv-android-ce?include_prereleases&style=flat-square
-[base-version]: https://img.shields.io/badge/build%20on-v32.3.0-blueviolet?style=flat-square
+[base-version]: https://img.shields.io/badge/build%20on-v32.4.0-blueviolet?style=flat-square
 [downloads-latest]: https://img.shields.io/github/downloads-pre/WhiteTree97/bttv-android-ce/latest/total?color=yellow&style=flat-square
 [downloads-total]: https://img.shields.io/github/downloads/WhiteTree97/bttv-android-ce/total?color=yellowgreen&label=downloads%20total&style=flat-square
 [latest-release]: https://github.com/WhiteTree97/bttv-android-ce/releases

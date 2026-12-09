@@ -34,7 +34,7 @@ class CommunityBranding(unittest.TestCase):
             self.assertIn('/' + REPO, links[key])
         self.assertIn('include_prereleases', links['bttv-version'])
         self.assertIn('/downloads-pre/', links['downloads-latest'])
-        self.assertIn('build%20on-v32.3.0-blueviolet?style=flat-square', links['base-version'])
+        self.assertIn('build%20on-v32.4.0-blueviolet?style=flat-square', links['base-version'])
         self.assertEqual(links['upstream-project'], 'https://github.com/bttv-android/bttv')
         self.assertIn('original BTTV community', doc)
 

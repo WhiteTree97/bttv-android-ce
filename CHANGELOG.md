@@ -2,6 +2,19 @@
 
 # Unreleased (master)
 
+# 0.47.0-beta
+- Update to Twitch 32.4.0 (Android 9+, ARM64 and ARMv7).
+- Same app and signing identity: installs over 0.46.0-beta, 0.45.0-beta and 0.44.2-beta and keeps your
+  login and settings; the in-app updater offers this release.
+- New update notice: a rounded card below the status bar with "Later" and "Update" buttons, which
+  slides in and can be swiped up to dismiss. It replaces the grey bar that could sit under the status
+  bar. It is first shown when an update after 0.47.0-beta is available.
+- BTTV CE Settings are opened from Twitch's main Settings screen; Twitch 32.4.0 removed the older
+  Settings screen.
+- The launcher icon follows Twitch 32.4.0 (the plain Glitch logo on the BTTV CE cyan background).
+- The build instructions now rebuild this release from Twitch 32.4.0 and the published 0.46.0-beta
+  APK (`port/twitch-32.4.0`).
+
 # 0.46.0-beta
 - Update to Twitch 32.3.0 (Android 9+, ARM64 and ARMv7).
 - Same app and signing identity: installs over 0.45.0-beta and 0.44.2-beta and keeps your login and

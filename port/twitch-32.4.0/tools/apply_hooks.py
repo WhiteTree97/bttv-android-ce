@@ -1,4 +1,4 @@
-"""Apply hooks-32.3.0.json to stock Twitch 32.3.0 smali.
+"""Apply hooks-32.4.0.json to stock Twitch 32.4.0 smali.
 
   apply_hooks.py --pin   <spec.json> <new-decoded>              record stock SHA-256 of each touched
                                                                method and class file into the spec

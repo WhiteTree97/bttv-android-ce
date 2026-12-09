@@ -134,16 +134,16 @@
     if (global.__bttv32Timestamps || Object.getOwnPropertyDescriptor(global, '__d')) return;
     global.__bttv32Timestamps = true;
 
-    var CHAT_ROW = 3483;
+    var CHAT_ROW = 3503;
     var targets = {
-        3483: [1, 17, 74, 5, 239, 3484, 524, 520, 1701, 1708, 3485, 3486, 3487, 3488, 3489, 3490, 3491, 3673, 3677, 3674, 3678, 3675, 3679, 2423, 3680, 3681, 3688, 3689, 3690, 3691, 3699, 3700, 3701, 3702, 3704, 3693, 3706, 3707]
+        3503: [1, 17, 74, 5, 239, 3504, 524, 520, 1717, 1724, 3505, 3506, 3507, 3508, 3509, 3510, 3511, 3693, 3697, 3694, 3698, 3695, 3699, 2439, 3700, 3701, 3708, 3709, 3710, 3711, 3719, 3720, 3721, 3722, 3724, 3713, 3726, 3727]
     };
     var KEY = 'bttv_always_show_chat_timestamps';
     var preference;
 
     function getPreference(require) {
         if (preference) return preference;
-        var bridge = require(3062);
+        var bridge = require(3080);
         if (!bridge.isNativeSettingsAvailable()) return null;
         var settings = bridge.nativeSettingsModule();
         var listeners = new Set();
@@ -866,7 +866,7 @@
     'use strict';
     global.__bttv32NativePicker = function (ui, require, channel, getCatalogs, index, nativeCodes, mediaRuntime) {
         var React = ui.React, Native = ui.Native, el = ui.element;
-        var CoreImage = require(2900).CoreImage, displayToken = require(3491).emoteDisplayToken;
+        var CoreImage = require(2916).CoreImage, displayToken = require(3511).emoteDisplayToken;
         if (!Native.SectionList || !Native.ScrollView || !Native.TextInput || typeof displayToken !== 'function') return null;
         var Tray = React.createContext(null), Motion = React.createContext(null);
         var windowing = global.__bttv32PreviewWindow, usage = global.__bttv32FrequentlyUsed;
@@ -1184,7 +1184,15 @@
                 return function (event) {
                     var state = callback.current;
                     if (!state) return;
-                    if (typeof state.original === 'function') state.original(event);
+                    if (typeof state.original === 'function') {
+                        var stockOnly = function (tokens) {
+                            return Array.isArray(tokens) ? tokens.filter(function (token) {
+                                return !token || !token.section || !String(token.section.key).startsWith(prefix);
+                            }) : tokens;
+                        };
+                        state.original(Object.assign({}, event, {viewableItems: stockOnly(event.viewableItems),
+                            changed: stockOnly(event.changed)}));
+                    }
                     var viewableItems = event.viewableItems || [];
                     var first = viewableItems.find(function (token) { return token.isViewable && token.section; });
                     state.active(!!first && String(first.section.key).startsWith(prefix));
@@ -1317,14 +1325,14 @@
         var parent = Object.getOwnPropertyDescriptor(global, '__d');
         if (!parent || typeof parent.set !== 'function') return;
         var expected = {
-            5011: [1, 17, 74, 3094, 520, 5012, 524, 1701, 1708, 5021, 5022, 1659, 5023, 3490, 4962, 4952, 5024, 5026, 4992, 5025, 5027, 5028, 3491, 3458],
-            5017: [1, 17, 74, 5, 239, 3693, 524, 5018, 1708, 3458],
-            5056: [1, 74, 239, 524, 5057, 4904, 4072],
-            5057: [1, 17, 74, 5, 2469, 239, 3472, 520, 524, 3910, 1708, 5058, 3473, 5059, 5061, 3909, 2389, 1701, 1711]
+            5042: [1, 17, 74, 3112, 520, 5043, 524, 1717, 1724, 5052, 5053, 3476, 1674, 5054, 3510, 4993, 4983, 5055, 5057, 5023, 5056, 5058, 5059, 3511],
+            5048: [1, 17, 74, 5, 239, 3713, 3476, 524, 5049, 1724],
+            5090: [1, 74, 239, 524, 5091, 4935, 4091],
+            5091: [1, 17, 74, 5, 2485, 239, 3492, 520, 524, 3930, 1724, 5092, 3493, 5093, 5095, 3929, 5109, 2405, 1717, 1727]
         };
         if (nativePicker) {
-            delete expected[5057];
-            expected[4190] = [1, 17, 74, 5, 239, 1711, 3380, 1722, 524, 1708, 3491, 3693, 4191, 1701, 4018, 4107, 520, 1659, 4194, 3983, 4195, 4196, 4197, 4199, 4200, 4201, 4198];
+            delete expected[5091];
+            expected[4209] = [1, 17, 74, 5, 239, 1727, 3398, 1738, 524, 1724, 3511, 4210, 4212, 3002, 1717, 4038, 4126, 4215, 520, 1674, 4216, 4003, 4217, 4218, 4219, 4220, 4222, 4223, 4224, 4221];
         }
         var labels = {bttv: 'BTTV', ffz: 'FFZ', '7tv': '7TV'};
         var seen = new Set(), valid = new Set();
@@ -1361,9 +1369,9 @@
         }
 
         function visuals(require) {
-            var React = require(74), Native = require(5), useTheme = require(1708).useTheme;
+            var React = require(74), Native = require(5), useTheme = require(1724).useTheme;
             global.__bttv32SettingsParity.connect(Native);
-            var CoreImage = require(2900).CoreImage;
+            var CoreImage = require(2916).CoreImage;
             if (typeof useTheme !== 'function' || typeof CoreImage !== 'function' || !Native.Pressable ||
                     typeof React.useSyncExternalStore !== 'function') return null;
             var element = React.createElement;
@@ -1408,7 +1416,7 @@
         function extendComposer(exports, require) {
             var original = exports.useChatComposer;
             if (typeof original !== 'function') return;
-            var React = require(74), emoteDisplayToken = require(3491).emoteDisplayToken;
+            var React = require(74), emoteDisplayToken = require(3511).emoteDisplayToken;
             if (typeof emoteDisplayToken !== 'function') return;
             exports.useChatComposer = function useBTTVChatComposer(options) {
                 var result = original.apply(this, arguments);
@@ -1456,7 +1464,7 @@
 
         function extendAutocomplete(exports, require) {
             var original = exports.useAutocomplete, ui = visuals(require);
-            var types = require(5016).AutocompleteType;
+            var types = require(5047).AutocompleteType;
             if (typeof original !== 'function' || !ui || !types || types.Emote == null) return;
             var React = ui.React, emoteType = types.Emote;
             exports.useAutocomplete = function useBTTVAutocomplete(draft, setDraft, providers, completed) {
@@ -1476,7 +1484,9 @@
                         }});
                     });
                 }, [providers, source, session]);
-                var result = original.call(this, draft, setDraft, combined, completed);
+                var forwarded = Array.prototype.slice.call(arguments);
+                forwarded[2] = combined;
+                var result = original.apply(this, forwarded);
                 React.useLayoutEffect(function () {
                     session.current = {source: source, draft: draft, snapshot: snapshot};
                     return function () { session.current = null; };
@@ -1520,7 +1530,7 @@
         var pickerUI;
         function pickerIntegration(require) {
             if (pickerUI) return pickerUI;
-            var ui = visuals(require), displayToken = require(3491).emoteDisplayToken;
+            var ui = visuals(require), displayToken = require(3511).emoteDisplayToken;
             if (nativePicker) {
                 if (!ui || typeof mediaRuntime !== 'function') return null;
                 pickerUI = nativePicker(ui, require, channel, getCatalogs, index, nativeCodes, mediaRuntime);
@@ -1539,21 +1549,21 @@
                     if (deps && deps.length === contract.length && contract.every(function (v, i) { return v === deps[i]; })) {
                         valid.add(id);
                         args[0] = function (g, require, d, a, module) {
-                            if (!valid.has(5011) || !valid.has(5017) || !valid.has(5056)) return factory.apply(this, arguments);
-                            if (nativePicker && (id === 4190 || id === 5056)) {
-                                if (!valid.has(4190)) return factory.apply(this, arguments);
+                            if (!valid.has(5042) || !valid.has(5048) || !valid.has(5090)) return factory.apply(this, arguments);
+                            if (nativePicker && (id === 4209 || id === 5090)) {
+                                if (!valid.has(4209)) return factory.apply(this, arguments);
                                 var scoped = Array.prototype.slice.call(arguments), localFacade;
                                 scoped[1] = function (dependency) {
                                     var original = require.apply(this, arguments);
-                                    if (!((id === 4190 && dependency === 239) || (id === 5056 && dependency === 4072)))
+                                    if (!((id === 4209 && dependency === 239) || (id === 5090 && dependency === 4091)))
                                         return original;
                                     if (localFacade) return localFacade;
                                     try {
                                         var picker = pickerIntegration(require);
                                         if (!picker || !original) return original;
-                                        if (id === 4190 && typeof original.jsx === 'function')
+                                        if (id === 4209 && typeof original.jsx === 'function')
                                             localFacade = picker.jsx(original, function () { return module.exports.gridGetItemLayout; });
-                                        if (id === 5056 && typeof original.EmotePickerTray === 'function')
+                                        if (id === 5090 && typeof original.EmotePickerTray === 'function')
                                             localFacade = Object.create(original, {EmotePickerTray: {
                                                 value: picker.tray(original.EmotePickerTray), enumerable: true}});
                                     } catch (unavailable) { /* Stock dependency. */ }
@@ -1561,14 +1571,14 @@
                                 };
                                 return factory.apply(this, scoped);
                             }
-                            if (id === 5056 || id === 5057) {
-                                if (!valid.has(5057)) return factory.apply(this, arguments);
+                            if (id === 5090 || id === 5091) {
+                                if (!valid.has(5091)) return factory.apply(this, arguments);
                                 var input = Array.prototype.slice.call(arguments), facades = new Map();
                                 input[1] = function (dependency) {
                                     var value = require.apply(this, arguments);
-                                    var name = id === 5056 && dependency === 4072 ? 'EmotePickerTray' :
-                                        id === 5056 && dependency === 5057 ? 'EmotePalette' :
-                                        id === 5057 && dependency === 5059 ? 'CollapsingPickerChrome' : null;
+                                    var name = id === 5090 && dependency === 4091 ? 'EmotePickerTray' :
+                                        id === 5090 && dependency === 5091 ? 'EmotePalette' :
+                                        id === 5091 && dependency === 5093 ? 'CollapsingPickerChrome' : null;
                                     if (!name || !value || typeof value[name] !== 'function') return value;
                                     if (facades.has(dependency)) return facades.get(dependency);
                                     var facade = value;
@@ -1584,7 +1594,7 @@
                             }
                             factory.apply(this, arguments);
                             try {
-                                if (id === 5011) extendComposer(module.exports, require);
+                                if (id === 5042) extendComposer(module.exports, require);
                                 else extendAutocomplete(module.exports, require);
                             } catch (unavailable) { /* Use stock exports. */ }
                         };
@@ -1613,9 +1623,9 @@
     if (!core || !timestampLoader || typeof timestampLoader.set !== 'function' || global.__bttv32Emotes) return;
     global.__bttv32Emotes = true;
     var expected = {
-        3483: [1, 17, 74, 5, 239, 3484, 524, 520, 1701, 1708, 3485, 3486, 3487, 3488, 3489, 3490, 3491, 3673, 3677, 3674, 3678, 3675, 3679, 2423, 3680, 3681, 3688, 3689, 3690, 3691, 3699, 3700, 3701, 3702, 3704, 3693, 3706, 3707],
-        3693: [1, 74, 5, 239, 524, 3489, 3694, 3484, 3684],
-        3691: [1, 74, 5, 239, 524, 1708, 3692, 3674, 3693, 3695, 3696, 3698]
+        3503: [1, 17, 74, 5, 239, 3504, 524, 520, 1717, 1724, 3505, 3506, 3507, 3508, 3509, 3510, 3511, 3693, 3697, 3694, 3698, 3695, 3699, 2439, 3700, 3701, 3708, 3709, 3710, 3711, 3719, 3720, 3721, 3722, 3724, 3713, 3726, 3727],
+        3713: [1, 74, 5, 239, 524, 3509, 3714, 3504, 3704],
+        3711: [1, 74, 5, 239, 524, 1724, 3712, 3694, 3713, 3715, 3716, 3718]
     };
     var seen = new Set(), valid = new Set(), runtime, catalogs;
     var INLINE_HEIGHT = 24, INLINE_WIDTH = 48;
@@ -1638,17 +1648,17 @@
         if (valid.size !== 3) return null;
         var React = require(74), Native = require(5);
         global.__bttv32SettingsParity.connect(Native);
-        var segment = require(3674).segmentMessageBody;
-        var useCheermotes = require(3692).useChatCheermoteLookup;
-        var useShift = require(3484).useInlineAttachmentCenterShift;
-        var CoreImage = require(2900).CoreImage;
+        var segment = require(3694).segmentMessageBody;
+        var useCheermotes = require(3712).useChatCheermoteLookup;
+        var useShift = require(3504).useInlineAttachmentCenterShift;
+        var CoreImage = require(2916).CoreImage;
         if (!React.createContext || !React.useSyncExternalStore || typeof segment !== 'function' ||
                 typeof useCheermotes !== 'function' || typeof useShift !== 'function' ||
                 typeof CoreImage !== 'function') return null;
         var Channel = React.createContext(''), Images = React.createContext(new Map());
         // These are the same two contexts read by the original EmotePart.
-        var useDisplaySettings = animation && require(3489).useChatDisplaySettings;
-        var useRowAnimates = animation && require(3694).useChatRowAnimates;
+        var useDisplaySettings = animation && require(3509).useChatDisplaySettings;
+        var useRowAnimates = animation && require(3714).useChatRowAnimates;
         var visibility = animation && animation.visibility(Native.AppState, Native.AccessibilityInfo);
         var WebPView;
         if (animation && Native.UIManager && typeof Native.requireNativeComponent === 'function') {
@@ -1771,7 +1781,7 @@
         var r = initialize(require);
         if (!r) return;
         var React = r.React;
-        if (id === 3483) {
+        if (id === 3503) {
             var OriginalRow = exports.ChatMessageRow;
             if (!OriginalRow || OriginalRow.$$typeof !== Symbol.for('react.memo')) return;
             exports.ChatMessageRow = React.memo(function ChannelRow(props) {
@@ -1780,7 +1790,7 @@
                 // A context provider adds no native view and preserves the entire stock row.
                 return React.createElement(r.Channel.Provider, {value: id}, React.createElement(OriginalRow, props));
             });
-        } else if (id === 3691) {
+        } else if (id === 3711) {
             var OriginalBody = exports.MessageBody;
             if (typeof OriginalBody !== 'function') return;
             exports.MessageBody = function BTTVBody(props) {
@@ -2079,11 +2089,11 @@
     if (!loader || typeof loader.set !== 'function') return;
     var createKeywords = global.__bttv32Keywords;
     delete global.__bttv32Keywords;
-    var LIST = 4767, ROW = 3483, LOW_TRUST = 4772;
+    var LIST = 4798, ROW = 3503, LOW_TRUST = 4803;
     var depsById = {
-        4772: [1, 74, 239, 524, 4773, 1701, 4774, 4775, 4776],
-        3483: [1, 17, 74, 5, 239, 3484, 524, 520, 1701, 1708, 3485, 3486, 3487, 3488, 3489, 3490, 3491, 3673, 3677, 3674, 3678, 3675, 3679, 2423, 3680, 3681, 3688, 3689, 3690, 3691, 3699, 3700, 3701, 3702, 3704, 3693, 3706, 3707],
-        4767: [1, 71, 17, 74, 5, 239, 4768, 524, 1708, 1701, 3491, 520, 4866, 4867, 4871, 4872, 4873, 3490, 4876, 4877, 4878, 3458, 1722, 2976, 3488, 3487, 4870, 4879, 4882, 3897, 4885]
+        4803: [1, 74, 239, 524, 4804, 1717, 4805, 4806, 4807],
+        3503: [1, 17, 74, 5, 239, 3504, 524, 520, 1717, 1724, 3505, 3506, 3507, 3508, 3509, 3510, 3511, 3693, 3697, 3694, 3698, 3695, 3699, 2439, 3700, 3701, 3708, 3709, 3710, 3711, 3719, 3720, 3721, 3722, 3724, 3713, 3726, 3727],
+        4798: [1, 71, 17, 74, 5, 239, 4799, 524, 1724, 1717, 3511, 520, 4897, 4898, 4902, 4903, 4904, 3510, 4907, 4908, 4909, 3476, 1738, 2992, 3508, 3507, 4901, 4910, 4913, 3917, 4916]
     };
     var KEY = 'enable_split_chat', runtime;
     var DARK = {backgroundColor: '#212121'}, LIGHT = {backgroundColor: '#e0e0e0'};
@@ -2163,7 +2173,7 @@
 
     function initialize(require) {
         if (runtime) return runtime;
-        var React = require(74), Native = require(5), theme = require(1708).useTheme, bridge = require(3062);
+        var React = require(74), Native = require(5), theme = require(1724).useTheme, bridge = require(3080);
         if (typeof React.forwardRef !== 'function' || typeof React.useSyncExternalStore !== 'function' ||
                 typeof theme !== 'function' || !bridge.isNativeSettingsAvailable()) return null;
         var nativeSettings = bridge.nativeSettingsModule();
@@ -2171,7 +2181,7 @@
         var keywords;
         try {
             if (typeof createKeywords === 'function')
-                keywords = createKeywords(React, Native, theme, nativeSettings, require(3674).segmentMessageBody);
+                keywords = createKeywords(React, Native, theme, nativeSettings, require(3694).segmentMessageBody);
         } catch (unavailable) {
         }
         var listTypes = new Map(), rowTypes = new Map();
@@ -2281,7 +2291,7 @@
                 return function (jsx, type, props, key) {
                     if (keywords && props && target === LOW_TRUST &&
                             Object.prototype.hasOwnProperty.call(props, 'Icon') &&
-                            type === require(4776).LowTrustMonitoringLine) {
+                            type === require(4807).LowTrustMonitoringLine) {
                         props = Object.assign({}, props, {children: React.createElement(PreserveLowTrust, null, props.children)});
                     }
                     if (props && target === LIST && props.testID === 'chat-message-list' &&
@@ -2326,8 +2336,8 @@
     'use strict';
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!descriptor || typeof descriptor.set !== 'function') return;
-    var STORE = 3503, TRANSPORT = 3505, KEY = 'bttv_blacklist_set';
-    var deps = [1, 17, 74, 3492, 2986, 3504, TRANSPORT, 3502, 3497, 524];
+    var STORE = 3523, TRANSPORT = 3525, KEY = 'bttv_blacklist_set';
+    var deps = [1, 17, 74, 3512, 3002, 3524, TRANSPORT, 3522, 3517, 524];
 
 
     function refreshOnResume(Native, read) {
@@ -2365,8 +2375,8 @@
     }
 
     function configure(transport, require) {
-        var Stock = transport.LibraryTmiClient, bridge = require(3062);
-        var tokenizer = require(3674);
+        var Stock = transport.LibraryTmiClient, bridge = require(3080);
+        var tokenizer = require(3694);
         var segment = tokenizer.segmentMessageBody;
         if (typeof Stock !== 'function' || typeof Stock.prototype.onLine !== 'function' ||
                 !bridge.isNativeSettingsAvailable() || typeof segment !== 'function') return transport;
@@ -2449,8 +2459,8 @@
     'use strict';
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!descriptor || typeof descriptor.set !== 'function') return;
-    var SHEET = 5119;
-    var deps = [1, 17, 74, 5, 239, 1722, 1708, 1701, 524, 2997, 520, 4334, 5120, 3028, 3029, 5149, 5150, 4927, 5151, 2994, 2995, 5173];
+    var SHEET = 5154;
+    var deps = [1, 17, 74, 5, 239, 1738, 1724, 3074, 1717, 524, 3013, 520, 4358, 5155, 3044, 3045, 5184, 5185, 4958, 5062, 5186, 3010, 3011, 5208];
     Object.defineProperty(root, '__d', {configurable: true, set: function (define) {
         function register(factory, id, actual) {
             if (id !== SHEET) return define.apply(this, arguments);
@@ -2478,8 +2488,8 @@
 /* Additive global badges at the stock ChatMessageRow presentation boundary. */
 (function (root) {
     'use strict';
-    var ROW = 3483;
-    var deps = [1, 17, 74, 5, 239, 3484, 524, 520, 1701, 1708, 3485, 3486, 3487, 3488, 3489, 3490, 3491, 3673, 3677, 3674, 3678, 3675, 3679, 2423, 3680, 3681, 3688, 3689, 3690, 3691, 3699, 3700, 3701, 3702, 3704, 3693, 3706, 3707];
+    var ROW = 3503;
+    var deps = [1, 17, 74, 5, 239, 3504, 524, 520, 1717, 1724, 3505, 3506, 3507, 3508, 3509, 3510, 3511, 3693, 3697, 3694, 3698, 3695, 3699, 2439, 3700, 3701, 3708, 3709, 3710, 3711, 3719, 3720, 3721, 3722, 3724, 3713, 3726, 3727];
     var providers = ['BTTV', 'FFZ', 'CHATTERINO'];
     var version = 'ce';
     var prefix = 'bttv-ce-badge-';
@@ -2670,7 +2680,7 @@
 /* Stage 32L: observe authenticated forwarding, then project ranked history into the existing picker. */
 (function (root) {
     'use strict';
-    var contract = {"id":4766,"factory":4770,"deps":[1, 3490, 17, 74, 5, 239, 1711, 524, 3075, 4767, 1708, 4886, 1701, 520, 4070, 3106, 4887, 4897, 3491, 4899, 4873, 3481, 4901, 4905, 4908, 4909, 4911, 4913, 4914, 4683, 3730, 4915, 3380, 3997, 4133, 4916, 4919, 4920, 4921, 4922, 4923, 4924, 1687, 4925, 4928, 4906, 4929, 4930, 4931, 4946, 4948, 4949, 4990, 5001, 5002, 5003, 5004, 3470, 3458, 5005, 1632, 4941, 5009, 5011, 5029, 3078, 5030, 5033, 5035, 4215, 4072, 5036, 4727, 3474, 2389, 5037, 5038, 5039, 5040, 1659, 4025, 4026, 4028, 4057, 4022, 5041, 4015, 5044, 5045, 5046, 1672, 1671, 1673, 5031, 3111, 4774, 5047, 5048, 5049, 5050, 5051, 5054, 4768, 3486, 5055, 3710, 5056, 5075, 5077, 4394, 5078, 5079, 5080, 4389, 4393, 5082, 4795, 5083, 5089, 5090, 5091, 5092, 5094, 5096, 4189, 5097, 5106, 3908, 5107, 5109, 5113, 4677, 3004, 5114, 5117, 5118, 3707, 5119, 3351, 5174, 5179, 5180, 4870, 3988, 3677, 3692, 3686, 3489, 5181, 5182, 4868]};
+    var contract = {"id":4797,"factory":4801,"deps":[1, 3510, 17, 74, 5, 239, 1727, 524, 3093, 4798, 1724, 4917, 1717, 520, 4090, 3124, 4918, 4928, 3511, 4930, 4904, 3501, 4932, 4936, 4939, 4940, 4942, 4944, 4945, 4713, 3750, 4946, 3398, 4017, 4152, 4947, 4950, 4951, 4952, 4953, 4954, 4955, 1703, 4956, 4959, 4937, 4960, 4961, 4962, 4977, 4979, 4980, 5021, 5032, 5033, 5034, 5035, 3490, 3476, 5036, 1647, 4972, 5040, 5042, 5060, 5063, 3096, 5064, 5067, 5069, 4238, 4091, 5070, 4757, 3494, 2405, 5071, 5072, 5073, 5074, 1674, 4045, 4046, 4048, 4077, 4042, 5075, 4035, 5078, 5079, 5080, 1688, 1687, 1689, 5065, 3129, 4805, 5081, 5082, 5083, 5084, 5085, 5088, 4799, 3506, 5089, 3730, 5090, 5110, 5112, 4418, 5113, 5114, 5115, 4529, 4413, 4417, 5117, 4826, 5118, 5124, 5125, 5126, 5127, 5129, 5131, 4208, 5132, 5141, 3928, 5142, 5144, 5148, 4707, 3020, 5149, 5152, 5153, 3727, 5154, 3369, 5209, 5214, 5215, 4901, 4008, 3697, 3712, 3706, 3509, 5216, 5217, 4535, 4899]};
     var blank = Object.freeze([]);
     var noSubscription = function () { return function () {}; };
     var idle = {subscribe: noSubscription, get: function () { return blank; }};
@@ -2887,7 +2897,7 @@
                         history = createStore(native);
                         invocation[1] = function (dependency) {
                             var stock = require.apply(this, arguments);
-                            if (dependency !== 3491 || typeof stock.useChatSelector !== 'function') return stock;
+                            if (dependency !== 3511 || typeof stock.useChatSelector !== 'function') return stock;
                             return dependencies || (dependencies = Object.create(stock,
                                 {useChatSelector: {value: selector(React, stock.useChatSelector)}}));
                         };
@@ -2908,7 +2918,7 @@
 
 (function (root) {
     'use strict';
-    var contracts = {"3503":{"factory":3507,"deps":[1, 17, 74, 3492, 2986, 3504, 3505, 3502, 3497, 524]},"4766":{"factory":4770,"deps":[1, 3490, 17, 74, 5, 239, 1711, 524, 3075, 4767, 1708, 4886, 1701, 520, 4070, 3106, 4887, 4897, 3491, 4899, 4873, 3481, 4901, 4905, 4908, 4909, 4911, 4913, 4914, 4683, 3730, 4915, 3380, 3997, 4133, 4916, 4919, 4920, 4921, 4922, 4923, 4924, 1687, 4925, 4928, 4906, 4929, 4930, 4931, 4946, 4948, 4949, 4990, 5001, 5002, 5003, 5004, 3470, 3458, 5005, 1632, 4941, 5009, 5011, 5029, 3078, 5030, 5033, 5035, 4215, 4072, 5036, 4727, 3474, 2389, 5037, 5038, 5039, 5040, 1659, 4025, 4026, 4028, 4057, 4022, 5041, 4015, 5044, 5045, 5046, 1672, 1671, 1673, 5031, 3111, 4774, 5047, 5048, 5049, 5050, 5051, 5054, 4768, 3486, 5055, 3710, 5056, 5075, 5077, 4394, 5078, 5079, 5080, 4389, 4393, 5082, 4795, 5083, 5089, 5090, 5091, 5092, 5094, 5096, 4189, 5097, 5106, 3908, 5107, 5109, 5113, 4677, 3004, 5114, 5117, 5118, 3707, 5119, 3351, 5174, 5179, 5180, 4870, 3988, 3677, 3692, 3686, 3489, 5181, 5182, 4868]},"4897":{"factory":4901,"deps":[74, 524, 520, 3491, 4898]}};
+    var contracts = {"3523":{"factory":3527,"deps":[1, 17, 74, 3512, 3002, 3524, 3525, 3522, 3517, 524]},"4797":{"factory":4801,"deps":[1, 3510, 17, 74, 5, 239, 1727, 524, 3093, 4798, 1724, 4917, 1717, 520, 4090, 3124, 4918, 4928, 3511, 4930, 4904, 3501, 4932, 4936, 4939, 4940, 4942, 4944, 4945, 4713, 3750, 4946, 3398, 4017, 4152, 4947, 4950, 4951, 4952, 4953, 4954, 4955, 1703, 4956, 4959, 4937, 4960, 4961, 4962, 4977, 4979, 4980, 5021, 5032, 5033, 5034, 5035, 3490, 3476, 5036, 1647, 4972, 5040, 5042, 5060, 5063, 3096, 5064, 5067, 5069, 4238, 4091, 5070, 4757, 3494, 2405, 5071, 5072, 5073, 5074, 1674, 4045, 4046, 4048, 4077, 4042, 5075, 4035, 5078, 5079, 5080, 1688, 1687, 1689, 5065, 3129, 4805, 5081, 5082, 5083, 5084, 5085, 5088, 4799, 3506, 5089, 3730, 5090, 5110, 5112, 4418, 5113, 5114, 5115, 4529, 4413, 4417, 5117, 4826, 5118, 5124, 5125, 5126, 5127, 5129, 5131, 4208, 5132, 5141, 3928, 5142, 5144, 5148, 4707, 3020, 5149, 5152, 5153, 3727, 5154, 3369, 5209, 5214, 5215, 4901, 4008, 3697, 3712, 3706, 3509, 5216, 5217, 4535, 4899]},"4928":{"factory":4932,"deps":[74, 524, 520, 3511, 4929]}};
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!contracts || !descriptor || typeof descriptor.set !== 'function') {
         throw new Error('Anon Chat registration is unavailable.');
@@ -2997,14 +3007,14 @@
     // Exact dependency imports of ChatArea and useTheatreChatStore. The module exports stay scoped.
     var areaHooks = {
         520: ['useAuth', withoutIdentity],
-        5001: ['useReplyDraft', function (stock) {
+        5032: ['useReplyDraft', function (stock) {
             return function () {
                 var state = stock.apply(this, arguments);
                 return Object.assign({}, state, {startReply: blockInput});
             };
         }],
-        3908: ['ComposerLift', function () { return hideInput; }],
-        5049: ['ChatAutocompleteTray', function () { return hideInput; }]
+        3928: ['ComposerLift', function () { return hideInput; }],
+        5083: ['ChatAutocompleteTray', function () { return hideInput; }]
     };
     var theatreHooks = {520: ['useAuthOptional', withoutIdentity]};
 
@@ -3052,14 +3062,14 @@
                 rejectContract();
             }
             args[0] = function (g, require, d, a, module) {
-                if (id === 3503) {
+                if (id === 3523) {
                     var result = factory.apply(this, arguments);
                     installStore(module.exports, require);
                     return result;
                 }
                 return installScope.call(this, factory, Array.prototype.slice.call(arguments), module, require,
                     function () { return supported && remaining.size === 0; },
-                    id === 4766 ? areaHooks : theatreHooks, id === 4766);
+                    id === 4797 ? areaHooks : theatreHooks, id === 4797);
             };
             if (remaining.size === 0 && root.__d === register) root.__d = define;
             return define.apply(this, args);
@@ -3070,7 +3080,7 @@
 
 (function (root) {
     'use strict';
-    var expected = [1, 3490, 17, 74, 5, 239, 1711, 524, 3075, 4767, 1708, 4886, 1701, 520, 4070, 3106, 4887, 4897, 3491, 4899, 4873, 3481, 4901, 4905, 4908, 4909, 4911, 4913, 4914, 4683, 3730, 4915, 3380, 3997, 4133, 4916, 4919, 4920, 4921, 4922, 4923, 4924, 1687, 4925, 4928, 4906, 4929, 4930, 4931, 4946, 4948, 4949, 4990, 5001, 5002, 5003, 5004, 3470, 3458, 5005, 1632, 4941, 5009, 5011, 5029, 3078, 5030, 5033, 5035, 4215, 4072, 5036, 4727, 3474, 2389, 5037, 5038, 5039, 5040, 1659, 4025, 4026, 4028, 4057, 4022, 5041, 4015, 5044, 5045, 5046, 1672, 1671, 1673, 5031, 3111, 4774, 5047, 5048, 5049, 5050, 5051, 5054, 4768, 3486, 5055, 3710, 5056, 5075, 5077, 4394, 5078, 5079, 5080, 4389, 4393, 5082, 4795, 5083, 5089, 5090, 5091, 5092, 5094, 5096, 4189, 5097, 5106, 3908, 5107, 5109, 5113, 4677, 3004, 5114, 5117, 5118, 3707, 5119, 3351, 5174, 5179, 5180, 4870, 3988, 3677, 3692, 3686, 3489, 5181, 5182, 4868];
+    var expected = [1, 3510, 17, 74, 5, 239, 1727, 524, 3093, 4798, 1724, 4917, 1717, 520, 4090, 3124, 4918, 4928, 3511, 4930, 4904, 3501, 4932, 4936, 4939, 4940, 4942, 4944, 4945, 4713, 3750, 4946, 3398, 4017, 4152, 4947, 4950, 4951, 4952, 4953, 4954, 4955, 1703, 4956, 4959, 4937, 4960, 4961, 4962, 4977, 4979, 4980, 5021, 5032, 5033, 5034, 5035, 3490, 3476, 5036, 1647, 4972, 5040, 5042, 5060, 5063, 3096, 5064, 5067, 5069, 4238, 4091, 5070, 4757, 3494, 2405, 5071, 5072, 5073, 5074, 1674, 4045, 4046, 4048, 4077, 4042, 5075, 4035, 5078, 5079, 5080, 1688, 1687, 1689, 5065, 3129, 4805, 5081, 5082, 5083, 5084, 5085, 5088, 4799, 3506, 5089, 3730, 5090, 5110, 5112, 4418, 5113, 5114, 5115, 4529, 4413, 4417, 5117, 4826, 5118, 5124, 5125, 5126, 5127, 5129, 5131, 4208, 5132, 5141, 3928, 5142, 5144, 5148, 4707, 3020, 5149, 5152, 5153, 3727, 5154, 3369, 5209, 5214, 5215, 4901, 4008, 3697, 3712, 3706, 3509, 5216, 5217, 4535, 4899];
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!expected || !descriptor || typeof descriptor.set !== 'function') return;
 
@@ -3172,7 +3182,7 @@
     }
     function components(require) {
         var React = require(74), Native = require(5);
-        var design = require(1708), image = require(2900);
+        var design = require(1724), image = require(2916);
         function resolve(namespace, name, validate, phase) {
             var result;
             try { result = namespace[name]; } catch (unavailable) {
@@ -3321,8 +3331,8 @@
     Object.defineProperty(root, '__d', {configurable: true, set: function (define) {
         var pending = true;
         function register(factory, id, deps) {
-            if ((!pending || id === 4766) && root.__d === register) root.__d = define;
-            if (!pending || id !== 4766) return define.apply(this, arguments);
+            if ((!pending || id === 4797) && root.__d === register) root.__d = define;
+            if (!pending || id !== 4797) return define.apply(this, arguments);
             pending = false;
             if (!deps || deps.length !== expected.length || expected.some(function (d, i) { return d !== deps[i]; })) {
                 return define.apply(this, arguments);
@@ -3338,7 +3348,7 @@
                 var invocation = Array.prototype.slice.call(arguments), host;
                 invocation[1] = function (dependency) {
                     var stock = require.apply(this, arguments);
-                    if (dependency !== 3707) return stock;
+                    if (dependency !== 3727) return stock;
                     if (typeof stock.ChatCardHost !== 'function') {
                         return stock;
                     }
@@ -3360,7 +3370,7 @@
 /* Official web checkout links on Twitch's own unavailable-product surfaces. */
 (function (root) {
     'use strict';
-    var contracts = {"5174":[1, 365, 17, 74, 5, 239, 524, 797, 520, 1701, 4886, 3100, 4075, 1632, 4078, 4093, 5175, 5176, 5177, 4100, 4094, 4101, 4076, 1708, 5178, 1722],"5678":[1, 17, 74, 5, 239, 524, 797, 1708, 1701, 520, 5679, 3346, 1632, 4323, 5681, 5682, 5125, 5123, 5124, 5683, 5684, 3347, 5685, 5687, 5688, 4018, 5689, 5202, 3343, 5691, 3075, 3377, 3380, 5695, 5137, 5138, 5697, 5698, 5699, 5700, 5701, 5702, 5703, 5704, 5707, 5708, 5712, 5713, 5714, 5715, 5720, 5738, 5739, 5748, 5737, 5749, 5753, 5760, 5771, 5775, 5147, 5204, 5716],"5739":[1, 365, 17, 74, 5, 239, 524, 1701, 520, 5453, 5740, 5741, 1708, 5178, 5742],"5760":[1, 17, 74, 5, 239, 524, 1701, 5453, 520, 5741, 1708, 5178, 5761, 5770],"5814":[1, 365, 17, 74, 5, 239, 524, 797, 1701, 1708, 520, 5815, 5820, 5822, 5823, 5824, 5743, 5825, 5826, 5810, 1722, 5720, 5713, 5749, 5827, 5771, 5147, 5741, 1725, 5828]};
+    var contracts = {"5209":[1, 365, 17, 74, 5, 239, 524, 812, 520, 1717, 4917, 3118, 4094, 1647, 4097, 4112, 5210, 5211, 5212, 4119, 4113, 4120, 4095, 1724, 5213, 1738],"5714":[1, 17, 74, 5, 239, 524, 812, 1724, 1717, 520, 5715, 3364, 1647, 4347, 5717, 5718, 5160, 5158, 5159, 5719, 5720, 3365, 5721, 5723, 5724, 4038, 5725, 5237, 3361, 5727, 3093, 3395, 3398, 5731, 5172, 5173, 5733, 5734, 5735, 5736, 5737, 5738, 5739, 5740, 5743, 5744, 5745, 5747, 5751, 5752, 5753, 5754, 5755, 5767, 5780, 5781, 5790, 5765, 5791, 5795, 5802, 5813, 5817, 5182, 5239, 5756],"5781":[1, 365, 17, 74, 5, 239, 524, 1717, 520, 5489, 5782, 5783, 1724, 5213, 5784],"5802":[1, 17, 74, 5, 239, 524, 1717, 5489, 520, 5783, 1724, 5213, 5803, 5812],"5856":[1, 365, 17, 74, 5, 239, 524, 812, 1717, 1724, 520, 5857, 5862, 5864, 5865, 5866, 5785, 5867, 5868, 5852, 1738, 5767, 5752, 5791, 5869, 5813, 5182, 5783, 1741, 5870]};
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!descriptor || typeof descriptor.set !== 'function') return;
     var scope;
@@ -3368,8 +3378,8 @@
         subscribe: 'Subscribe on Twitch Website', gift: 'Gift on Twitch Website',
         recipient: 'Choose Gift Recipient on Twitch Website', bits: 'Buy Bits on Twitch Website'
     };
-    var scopes = {5678: 'SupportPanel', 5814: 'SingleGiftPanel', 5174: 'BuyBitsCard'};
-    var surfaces = {5739: 'subscribe', 5760: 'gift', 5814: 'recipient', 5174: 'bits'};
+    var scopes = {5714: 'SupportPanel', 5856: 'SingleGiftPanel', 5209: 'BuyBitsCard'};
+    var surfaces = {5781: 'subscribe', 5802: 'gift', 5856: 'recipient', 5209: 'bits'};
 
 
     // Stage 32V.1: original preferences bttv_web_subscriptions (bit 1, Subscribe/Gift/Recipient) and
@@ -3403,7 +3413,7 @@
     }
 
     function action(require, React, Context, bits) {
-        var rn = require(5), design = require(1708), Button = design.Button, CoreText = design.CoreText;
+        var rn = require(5), design = require(1724), Button = design.Button, CoreText = design.CoreText;
         var bridge = rn.NativeModules && rn.NativeModules.BTTV32CreatorSupport;
         if (!Button || !CoreText || !rn.View) return null;
         if (bits ? !renderable(Button) || !renderable(CoreText) :
@@ -3501,12 +3511,12 @@
     }
 
     function bitsSheet(require, React, Context, Checkout) {
-        var design = require(1708), rn = require(5), View = rn.View;
+        var design = require(1724), rn = require(5), View = rn.View;
         if (!renderable(design.BottomSheet) || typeof React.cloneElement !== 'function') return null;
         var apollo = React.createContext(null), query;
         try {
-            apollo = require(1641).getApolloContext() || apollo;
-            query = require(3376).BITS_BALANCE_QUERY;
+            apollo = require(1656).getApolloContext() || apollo;
+            query = require(3394).BITS_BALANCE_QUERY;
         } catch (unavailable) {
             // The official checkout link does not depend on the optional balance read.
         }
@@ -3550,7 +3560,7 @@
                 React = require(74);
                 Context = scope || (scope = React.createContext(null));
                 if (kind) {
-                    design = require(1708);
+                    design = require(1724);
                     CheckoutAction = action(require, React, Context, kind === 'bits');
                     if (kind === 'bits' && CheckoutAction) BitsSheet = bitsSheet(require, React, Context, CheckoutAction);
                 }
@@ -3570,7 +3580,7 @@
                     var empty = (kind === 'subscribe' && name === 'subscription-grid-empty') ||
                         (kind === 'gift' && name === 'gift-bundle-grid-empty');
                     if (!empty && props.error && props.error.type === 'BILLING_UNAVAILABLE') {
-                        var errors = require(5741);
+                        var errors = require(5783);
                         empty = !!errors.ErrorState && type === errors.ErrorState;
                     }
                     if (!empty) return stock;
@@ -3621,17 +3631,17 @@
 /* Extend only the verified player toolbar and playback settings body. */
 (function (root) {
     'use strict';
-    var contracts = {"2996":[1, 17, 74, 5, 239, 2975, 524, 1701, 520, 1708, 2997, 2998, 2992, 2999, 3001, 2994, 3002, 3003, 3004, 3027, 3057, 3058, 2993, 1722, 2995, 3060, 1711],"5450":[1, 17, 74, 5, 239, 5451, 524, 604, 1708, 1701, 3085, 2389, 5293, 1722, 5453, 5402, 5301, 5366, 4015, 5454, 5405, 5399, 5428, 5455, 5456, 5421, 5387, 3407, 2423]};
+    var contracts = {"3012":[1, 17, 74, 5, 239, 2991, 524, 1717, 520, 1724, 3013, 3014, 3008, 3015, 3017, 3010, 3018, 3019, 3020, 3043, 3075, 3076, 3009, 1738, 3011, 3078, 1727],"5486":[1, 17, 74, 5, 239, 5487, 524, 604, 1724, 1717, 3103, 2405, 5329, 1738, 5489, 5438, 5337, 5402, 4035, 5490, 5441, 5435, 5464, 5491, 5492, 5457, 5423, 3425, 2439]};
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!descriptor || typeof descriptor.set !== 'function') return;
 
 
     function integration(require, toolbar) {
-        var rn = require(5), React = require(74), design = require(1708);
+        var rn = require(5), React = require(74), design = require(1724);
         var native = rn.NativeModules && rn.NativeModules.BTTV32SleepTimer;
         if (!native || typeof native.showSleepTimer !== 'function' || typeof native.open !== 'function' ||
             typeof native.checkDeadline !== 'function') return null;
-        var IconTimer = toolbar && require(2306).IconTimer;
+        var IconTimer = toolbar && require(2322).IconTimer;
         if (toolbar ? !IconTimer || !design.IconButton : !design.Button || !rn.View ||
             !rn.Animated || !rn.Animated.View || typeof native.openSettings !== 'function') return null;
 
@@ -3699,7 +3709,7 @@
     function wrap(factory, id) {
         return function (g, require) {
             var decorate;
-            try { decorate = integration(require, id === 5450); }
+            try { decorate = integration(require, id === 5486); }
             catch (unavailable) { decorate = null; }
             if (!decorate) {
                 return factory.apply(this, arguments);
@@ -3741,7 +3751,7 @@
 /* Invoke Twitch's existing free-bonus callback on committed eligible live chat. */
 (function (root) {
     'use strict';
-    var contracts = {"4766":[1, 3490, 17, 74, 5, 239, 1711, 524, 3075, 4767, 1708, 4886, 1701, 520, 4070, 3106, 4887, 4897, 3491, 4899, 4873, 3481, 4901, 4905, 4908, 4909, 4911, 4913, 4914, 4683, 3730, 4915, 3380, 3997, 4133, 4916, 4919, 4920, 4921, 4922, 4923, 4924, 1687, 4925, 4928, 4906, 4929, 4930, 4931, 4946, 4948, 4949, 4990, 5001, 5002, 5003, 5004, 3470, 3458, 5005, 1632, 4941, 5009, 5011, 5029, 3078, 5030, 5033, 5035, 4215, 4072, 5036, 4727, 3474, 2389, 5037, 5038, 5039, 5040, 1659, 4025, 4026, 4028, 4057, 4022, 5041, 4015, 5044, 5045, 5046, 1672, 1671, 1673, 5031, 3111, 4774, 5047, 5048, 5049, 5050, 5051, 5054, 4768, 3486, 5055, 3710, 5056, 5075, 5077, 4394, 5078, 5079, 5080, 4389, 4393, 5082, 4795, 5083, 5089, 5090, 5091, 5092, 5094, 5096, 4189, 5097, 5106, 3908, 5107, 5109, 5113, 4677, 3004, 5114, 5117, 5118, 3707, 5119, 3351, 5174, 5179, 5180, 4870, 3988, 3677, 3692, 3686, 3489, 5181, 5182, 4868],"4896":[1, 17, 74, 1701, 524, 1632, 520, 4118, 3111, 4116]};
+    var contracts = {"4797":[1, 3510, 17, 74, 5, 239, 1727, 524, 3093, 4798, 1724, 4917, 1717, 520, 4090, 3124, 4918, 4928, 3511, 4930, 4904, 3501, 4932, 4936, 4939, 4940, 4942, 4944, 4945, 4713, 3750, 4946, 3398, 4017, 4152, 4947, 4950, 4951, 4952, 4953, 4954, 4955, 1703, 4956, 4959, 4937, 4960, 4961, 4962, 4977, 4979, 4980, 5021, 5032, 5033, 5034, 5035, 3490, 3476, 5036, 1647, 4972, 5040, 5042, 5060, 5063, 3096, 5064, 5067, 5069, 4238, 4091, 5070, 4757, 3494, 2405, 5071, 5072, 5073, 5074, 1674, 4045, 4046, 4048, 4077, 4042, 5075, 4035, 5078, 5079, 5080, 1688, 1687, 1689, 5065, 3129, 4805, 5081, 5082, 5083, 5084, 5085, 5088, 4799, 3506, 5089, 3730, 5090, 5110, 5112, 4418, 5113, 5114, 5115, 4529, 4413, 4417, 5117, 4826, 5118, 5124, 5125, 5126, 5127, 5129, 5131, 4208, 5132, 5141, 3928, 5142, 5144, 5148, 4707, 3020, 5149, 5152, 5153, 3727, 5154, 3369, 5209, 5214, 5215, 4901, 4008, 3697, 3712, 3706, 3509, 5216, 5217, 4535, 4899],"4927":[1, 17, 74, 1717, 524, 1647, 520, 4137, 3129, 4135]};
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!descriptor || typeof descriptor.set !== 'function') return;
 
@@ -3856,18 +3866,18 @@
     function wrap(factory, id) {
         return function (g, require, d, a, module) {
             var invocation = Array.prototype.slice.call(arguments);
-            if (id === 4896) {
+            if (id === 4927) {
                 var facade;
                 invocation[1] = function (dependency) {
                     var stock = require.apply(this, arguments);
-                    if (dependency !== 1632 || !stock) return stock;
-                    var documents = require(4116);
+                    if (dependency !== 1647 || !stock) return stock;
+                    var documents = require(4135);
                     return facade || (facade = observeMutation(stock, documents && documents.CLAIM_COMMUNITY_POINTS_MUTATION));
                 };
             }
             var returned = factory.apply(this, invocation), React = require(74);
             scope = scope || React.createContext(null);
-            if (id === 4766) {
+            if (id === 4797) {
                 var ChatArea = module.exports.ChatArea;
                 if (typeof ChatArea === 'function') module.exports.ChatArea = function (props) {
                     var channel = props.isLive === true && props.streamId && props.channelID || null;
@@ -3904,11 +3914,11 @@
 /* Extend only the ordinary deleted-body placeholder in the stock live-chat row. */
 (function (root) {
     'use strict';
-    var contracts = {"3483":[1, 17, 74, 5, 239, 3484, 524, 520, 1701, 1708, 3485, 3486, 3487, 3488, 3489, 3490, 3491, 3673, 3677, 3674, 3678, 3675, 3679, 2423, 3680, 3681, 3688, 3689, 3690, 3691, 3699, 3700, 3701, 3702, 3704, 3693, 3706, 3707],"4768":[1, 74, 5, 239, 524, 4228, 4769, 3490, 3483, 4772, 4777, 4778, 4780, 4787, 4799, 4802, 4803, 4807, 4808, 4810, 4816, 4817, 4818, 4819, 4820, 4821, 4822, 4823, 4825, 4826, 4827, 4828, 4829, 4830, 4831, 4832, 4833, 4835, 4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4848, 4849, 4850, 4851, 4852, 4854, 4855, 4859, 4860, 4861, 4862, 3482, 4863, 4864, 4865, 3443],"4778":[1, 74, 5, 239, 3693, 2973, 524, 1708, 1701, 3484, 4779, 3483, 3490, 1722, 4110]};
+    var contracts = {"3503":[1, 17, 74, 5, 239, 3504, 524, 520, 1717, 1724, 3505, 3506, 3507, 3508, 3509, 3510, 3511, 3693, 3697, 3694, 3698, 3695, 3699, 2439, 3700, 3701, 3708, 3709, 3710, 3711, 3719, 3720, 3721, 3722, 3724, 3713, 3726, 3727],"4799":[1, 74, 5, 239, 524, 4251, 4800, 3510, 3503, 4803, 4808, 4809, 4811, 4818, 4830, 4833, 4834, 4838, 4839, 4841, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4856, 4857, 4858, 4859, 4860, 4861, 4862, 4863, 4864, 4866, 4867, 4868, 4869, 4870, 4871, 4872, 4873, 4874, 4875, 4876, 4877, 4879, 4880, 4881, 4882, 4883, 4885, 4886, 4890, 4891, 4892, 4893, 3502, 4894, 4895, 4896, 3461],"4809":[1, 74, 5, 239, 3713, 2989, 524, 1724, 1717, 3504, 4810, 3503, 3510, 1738, 4129]};
     var descriptor = Object.getOwnPropertyDescriptor(root, '__d');
     if (!descriptor || typeof descriptor.set !== 'function') return;
 
-    var ROW = 3483, LINE = 4768, REWARD = 4778, JSX = 239;
+    var ROW = 3503, LINE = 4799, REWARD = 4809, JSX = 239;
     var evidence = new WeakSet();
 
 
@@ -4030,7 +4040,7 @@
                     !unrestricted(row.message) || !emptyRanges(row.maskedRanges)) {
                 return presentation.placeholder;
             }
-            var MessageBody = require(3691).MessageBody;
+            var MessageBody = require(3711).MessageBody;
             if (typeof MessageBody !== 'function') return presentation.placeholder;
             var message = row.message;
             return runtime.jsxs(runtime.Fragment, {children: [
@@ -4084,7 +4094,7 @@
                 if (dependency === JSX) return row ? row.runtime : parents ? parents.runtime : runtime;
                 var original = require.apply(this, arguments);
                 // Module 530 supplies the row's Intl hook. Other callers see stock.
-                if (row && (dependency === 524 || dependency === 1701) && original && typeof original.useIntl === 'function')
+                if (row && (dependency === 524 || dependency === 1717) && original && typeof original.useIntl === 'function')
                     return intl.get(dependency) || (intl.set(dependency, row.intl(original)), intl.get(dependency));
                 return original;
             };
@@ -4122,7 +4132,7 @@
     'use strict';
     var loader = Object.getOwnPropertyDescriptor(root, '__d');
     if (!loader || typeof loader.set !== 'function') return;
-    var deps = [1, 17, 74, 5, 239, 524, 6782, 6787, 6790, 6792, 6793, 6784, 6805, 6806, 520, 6800];
+    var deps = [1, 17, 74, 5, 239, 524, 6828, 6833, 6836, 6838, 6839, 6830, 6851, 6852, 520, 6846];
 
 
     function install(exports, require) {
@@ -4169,7 +4179,7 @@
         var registered = false;
         function register(factory, id, dependencyMap) {
             var args = arguments;
-            if (!registered && id === 6781) {
+            if (!registered && id === 6827) {
                 registered = true;
                 if (typeof factory === 'function' && Array.isArray(dependencyMap) &&
                         dependencyMap.length === deps.length && deps.every(function (dep, i) { return dep === dependencyMap[i]; })) {

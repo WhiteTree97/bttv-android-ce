@@ -1,14 +1,16 @@
-"""Carry the BTTV CE classes of 0.45.0-beta (Twitch 32.0.0) over to Twitch 32.3.0.
+"""Carry the BTTV CE classes of 0.46.0-beta (Twitch 32.3.0) over to Twitch 32.4.0.
 
-Input: apktool-decoded smali of the 0.45.0-beta APK and of the stock 32.3.0 base APK.
-1. Select exactly the CE classes (bttv.*, Bttv32*, their lambdas).
+Input: apktool-decoded smali of the published 0.46.0-beta APK and of the stock 32.4.0 base APK.
+1. Select exactly the CE classes: DEX7 and DEX8 of 0.46.0-beta, minus the stock 32.3.0 classes that
+   the 0.46.0-beta build relocated there (listed in data/stock-in-ce046-dex7.txt).
 2. Rewrite obfuscated Twitch class names, renamed members and changed resource IDs (one pass,
-   simultaneous, so swapped names such as dki->vji / vji->oji cannot chain).
-3. Apply structural rewrites for members that no longer exist (pjl.l setter -> field write).
-4. Verify statically: every class, method and field CE references must exist in 32.3.0
+   simultaneous, so swapped names cannot chain).
+3. Apply structural rewrites for classes that no longer exist (sjo: the legacy main Settings presenter
+   that 32.4.0 removed; the SettingsEntry check for it becomes a constant false).
+4. Verify statically: every class, method and field CE references must exist in 32.4.0
    (searching superclasses and interfaces) or belong to the Android/Java platform.
 
-Usage: remap_ce.py <old-decoded> <new-decoded> <remap.json> <resid-map.json> <out-dir> [known-unresolved.txt]
+Usage: remap_ce.py <old-decoded> <new-decoded> <remap.json> <resid-map.json> <out-dir> <stock-list> [known-unresolved.txt]
 Exit status 1 if verification finds anything unresolved (other than exactly the known list, if given).
 """
 import json
@@ -24,16 +26,13 @@ TYPE = re.compile(r'(?<![\w$/-])L[\w$/-]+;')
 MREF = re.compile(r'(L[\w$/-]+;)->([\w$<>-]+)(\([^)]*\)\S+)')
 FREF = re.compile(r'(L[\w$/-]+;)->([\w$-]+):(\S+)')
 RESID = re.compile(r'0x7f[0-9a-f]{6}\b')
-SETTER = re.compile(r'invoke-virtual \{(\w+), (\w+)\}, Lpjl;->l\(Lvox;\)V')
+SJO = re.compile(r'^(    )instance-of (\w+), \w+, Lsjo;$', re.M)
 
 
-def is_ce(dex, name):
-    # 0.45.0-beta layout: DEX7 and DEX8 are CE (CE classes, bundled OkHttp under com/bttv/badgehttp,
-    # apksig for the updater), except the stock n56 that 32.0 relocated into DEX7. DEX3 holds the
-    # picker still pipeline (Bttv32StillPipeline and its lambda) beside stock classes.
-    if dex in ('smali_classes7', 'smali_classes8'):
-        return name != 'Ln56;'
-    return name.startswith(CE_PREFIX)
+def is_ce(dex, name, stock):
+    # 0.46.0-beta layout: DEX7 and DEX8 hold the CE classes (CE code, bundled OkHttp under
+    # com/bttv/badgehttp, apksig for the updater) plus a few relocated stock 32.3.0 classes.
+    return dex in ('smali_classes7', 'smali_classes8') and name not in stock
 
 
 def smali_files(root):
@@ -81,11 +80,10 @@ def has(classes, owner, member, kind, seen=None):
 
 
 def remap_text(text, cmap, members, resids, notes):
-    def setter(m):
-        builder, value = m.groups()
-        notes.append('pjl.l setter -> iput kjl.e')
-        return 'iput-object %s, %s, Lpjl;->e:Lvox;' % (value, builder)
-    text = SETTER.sub(setter, text)
+    def sjo(m):
+        notes.append('sjo instance-of -> false')
+        return '%sconst/4 %s, 0x0  # 32.4.0: the legacy main Settings presenter (sjo) no longer exists' % m.groups()
+    text = SJO.sub(sjo, text)
     for old, new in members.items():
         text = text.replace(old, '\0' + new + '\0')   # protect from the class pass
 
@@ -98,7 +96,8 @@ def remap_text(text, cmap, members, resids, notes):
     return RESID.sub(lambda m: resids.get(m.group(0), m.group(0)), text)
 
 
-def main(old_root, new_root, remap_path, resid_path, out_dir, known=None):
+def main(old_root, new_root, remap_path, resid_path, out_dir, stock_path, known=None):
+    stock = {l.strip() for l in open(stock_path) if l.strip() and not l.startswith('#')}
     remap = json.load(open(remap_path))
     cmap, members = remap['classes'], remap['members']
     resids = {'0x' + k: '0x' + v['new'] for k, v in json.load(open(resid_path)).items() if v.get('new')}
@@ -108,7 +107,7 @@ def main(old_root, new_root, remap_path, resid_path, out_dir, known=None):
     for dex, p in smali_files(old_root):
         text = p.read_text(errors='replace')
         name = class_name(text)
-        if name and is_ce(dex, name):
+        if name and is_ce(dex, name, stock):
             new_text = remap_text(text, cmap, members, resids, notes)
             rel = Path(dex) / p.relative_to(Path(old_root) / dex)
             (out / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -125,12 +124,11 @@ def main(old_root, new_root, remap_path, resid_path, out_dir, known=None):
         ce[n]['super'] = sup.group(1) if sup else None
         ce[n]['ifaces'] = re.findall(r'^\.implements (L[^;]+;)', t, re.M)
     for n in sorted(set(selected) & set(classes)):
-        problems_dup = 'duplicate: %s already exists in 32.3.0' % n
         print('DUPLICATE', n)
     duplicates = sorted(set(selected) & set(classes))
     universe = dict(classes)
     universe.update(ce)
-    problems = {'duplicate class (exists in 32.3.0): ' + d for d in duplicates}
+    problems = {'duplicate class (exists in 32.4.0): ' + d for d in duplicates}
     for n, (_, t) in selected.items():
         for line in t.split('\n'):
             s = line.strip()
@@ -164,4 +162,4 @@ def main(old_root, new_root, remap_path, resid_path, out_dir, known=None):
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:7]))
+    sys.exit(main(*sys.argv[1:8]))

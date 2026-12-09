@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""Build BTTV Android CE from Twitch 32.3.0 (unsigned APK).
+"""Build BTTV Android CE 0.47.0-beta from Twitch 32.4.0 (unsigned APK).
 
 Inputs (pinned by SHA-256 in inputs.json; nothing is downloaded):
-  * a Twitch 32.3.0 (3203006) bundle (.apkm or any ZIP) whose base, arm64-v8a, armeabi-v7a, xxhdpi
+  * a Twitch 32.4.0 (3204006) bundle (.apkm or any ZIP) whose base, arm64-v8a, armeabi-v7a, xxhdpi
     and xxxhdpi APKs match the pinned split hashes;
-  * the published BTTV Android CE 0.45.0-beta APK, the source of the BTTV CE classes and bundled
-    non-code files carried over to 32.3.0;
+  * the published BTTV Android CE 0.46.0-beta APK, the source of the BTTV CE classes and bundled
+    non-code files carried over to 32.4.0;
   * Apktool 2.9.3 and APKEditor 1.4.9 JARs.
 
-Steps: merge the splits (APKEditor), decode the merged APK and the 0.45.0-beta APK (Apktool, no
-resources), carry the CE classes over to 32.3.0 (data/ce-remap, data/resid-map), pin the CE bundle
-gate to the 32.3.0 Hermes bundle, set the CE version and credits, apply the Twitch hooks
-(data/hooks-32.3.0.json), assemble the DEX set, apply the BTTV CE identity to the binary manifest
-and resource table, and pack the unsigned, aligned APK with the CE prelude (data/bttv32-timestamps.js).
+Steps: merge the splits (APKEditor), decode the merged APK and the 0.46.0-beta APK (Apktool, no
+resources), carry the CE classes over to 32.4.0 (data/ce-remap, data/resid-map), pin the CE bundle
+gate to the 32.4.0 Hermes bundle, set the CE version, add the new update notice (data/smali), apply
+the Twitch hooks (data/hooks-32.4.0.json), assemble the DEX set, apply the BTTV CE identity to the
+binary manifest and resource table, and pack the unsigned, aligned APK with the CE prelude
+(data/bttv32-timestamps.js).
 The result is checked against the expected SHA-256 in inputs.json.
 
 Usage:
-  python3 build.py --apkm tv.twitch.android.app_32.3.0-3203006.apkm \
-      --ce045 BTTV-Android-CE-v0.45.0-beta.apk --apktool apktool_2.9.3.jar \
+  python3 build.py --apkm tv.twitch.android.app_32.4.0-3204006.apkm \
+      --ce046 BTTV-Android-CE-v0.46.0-beta.apk --apktool apktool_2.9.3.jar \
       --apkeditor APKEditor-1.4.9.jar --work build-work --output BTTV-Android-CE-unsigned.apk
 
 Requires Python 3.11+ and a Java 11+ JDK (java and javac). Sign the result with sign.ps1 or apksigner.
@@ -95,17 +96,18 @@ def build_dex(java_cp, new, hooked, ce, out):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ('apkm', 'ce045', 'apktool', 'apkeditor', 'work', 'output'):
+    for name in ('apkm', 'ce046', 'apktool', 'apkeditor', 'work', 'output'):
         cli.add_argument('--' + name, required=True)
     a = cli.parse_args()
     pins = json.loads((HERE / 'inputs.json').read_text())
     work, output = Path(a.work).resolve(), Path(a.output).resolve()
     if work.exists() or output.exists():
         raise SystemExit('work directory and output must not exist yet')
-    for f, key in ((a.ce045, 'ce045Apk'), (a.apktool, 'apktool'), (a.apkeditor, 'apkeditor')):
+    for f, key in ((a.ce046, 'ce046Apk'), (a.apktool, 'apktool'), (a.apkeditor, 'apkeditor')):
         check(f, pins[key], key)
-    for f in DATA.iterdir():
-        check(f, pins['data'][f.name], 'data/' + f.name)
+    for f in sorted(p for p in DATA.rglob('*') if p.is_file()):
+        name = f.relative_to(DATA).as_posix()
+        check(f, pins['data'][name], 'data/' + name)
     work.mkdir(parents=True)
 
     # 1. splits and merge
@@ -115,25 +117,25 @@ def main():
         for name in SPLITS:
             (splits / name).write_bytes(z.read(name))
             check(splits / name, pins['splits'][name], name)
-    merged = work / 'twitch-32.3.0-merged.apk'
+    merged = work / 'twitch-32.4.0-merged.apk'
     run('java', '-jar', Path(a.apkeditor).resolve(), 'm', '-i', splits, '-o', merged)
-    check(merged, pins['mergedBase'], 'merged Twitch 32.3.0')
+    check(merged, pins['mergedBase'], 'merged Twitch 32.4.0')
 
     # 2. decode (code only)
-    new, old = work / 'twitch', work / 'ce045'
+    new, old = work / 'twitch', work / 'ce046'
     run('java', '-jar', Path(a.apktool).resolve(), 'd', '-r', '-f', '-o', new, merged)
-    run('java', '-jar', Path(a.apktool).resolve(), 'd', '-r', '-f', '-o', old, Path(a.ce045).resolve())
+    run('java', '-jar', Path(a.apktool).resolve(), 'd', '-r', '-f', '-o', old, Path(a.ce046).resolve())
 
-    # 3. BTTV CE classes for 32.3.0
+    # 3. BTTV CE classes for 32.4.0
     ce, hooked = work / 'ce', work / 'hooked'
-    py('remap_ce.py', old, new, DATA / 'ce-remap-32.0.0-to-32.3.0.json', DATA / 'resid-map-32.0.0-to-32.3.0.json', ce,
-       DATA / 'known-unresolved.txt')
+    py('remap_ce.py', old, new, DATA / 'ce-remap-32.3.0-to-32.4.0.json', DATA / 'resid-map-32.3.0-to-32.4.0.json', ce,
+       DATA / 'stock-in-ce046-dex7.txt', DATA / 'known-unresolved.txt')
     with zipfile.ZipFile(merged) as z:
         (work / 'index.android.bundle').write_bytes(z.read('assets/index.android.bundle'))
     py('repin_gate.py', ce / 'smali_classes7/bttv/port/TimestampAssets.smali', work / 'index.android.bundle')
     py('set_ce_version.py', ce, pins['previousVersion'], pins['version'])
-    py('credits.py', ce / 'smali_classes7')
-    py('apply_hooks.py', DATA / 'hooks-32.3.0.json', new, hooked)
+    py('update_notice.py', ce)
+    py('apply_hooks.py', DATA / 'hooks-32.4.0.json', new, hooked)
 
     # 4. DEX
     classes = work / 'asm'
@@ -151,14 +153,14 @@ def main():
     ident.mkdir()
     with zipfile.ZipFile(merged) as z:
         for name, out in (('AndroidManifest.xml', 'AndroidManifest.xml'), ('resources.arsc', 'resources.arsc'),
-                          ('res/mipmap-anydpi-v26/ic_launcher.xml', 'ic_launcher.xml')):
+                          ('res/mipmap-anydpi-v21/ic_launcher.xml', 'ic_launcher.xml')):
             (stock / out).write_bytes(z.read(name))
     py('identity.py', 'manifest', stock / 'AndroidManifest.xml', ident / 'AndroidManifest.xml')
     py('identity.py', 'arsc', stock / 'resources.arsc', ident / 'resources.arsc')
     py('identity.py', 'adaptive', stock / 'ic_launcher.xml', ident / 'ic_launcher.xml')
 
     # 6. pack
-    py('pack.py', merged, ident, dex, DATA / 'bttv32-timestamps.js', Path(a.ce045).resolve(), output)
+    py('pack.py', merged, ident, dex, DATA / 'bttv32-timestamps.js', Path(a.ce046).resolve(), output)
     actual = sha(output)
     print('output', output, actual)
     if actual != pins['expectedUnsigned'].upper():

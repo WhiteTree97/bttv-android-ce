@@ -7,12 +7,12 @@ Published CE beta releases are listed on the [releases page](https://github.com/
 which includes prereleases; do not direct CE users to the original project's downloads.
 
 > **0.45.0-beta and later:** releases are built from the Twitch 32 port, not from the 31.2.0
-> pipeline described below (0.45.0-beta: Twitch 32.0.0; 0.46.0-beta: Twitch 32.3.0, rebuilt with
-> [port/twitch-32.3.0/build.py](port/twitch-32.3.0/build.py) and signed with
-> `port/twitch-32.3.0/sign.ps1 -ExpectedCertificateSha256 C03ABF50…CCA15`). They keep the published
+> pipeline described below (0.45.0-beta: Twitch 32.0.0; 0.46.0-beta: Twitch 32.3.0; 0.47.0-beta: Twitch 32.4.0, rebuilt with
+> [port/twitch-32.4.0/build.py](port/twitch-32.4.0/build.py) and signed with
+> `port/twitch-32.4.0/sign.ps1 -ExpectedCertificateSha256 C03ABF50…CCA15`). They keep the published
 > identity (package `tv.twitch.bttvandroid.app`, release certificate
 > `C03ABF50F3E83F3976BEC5FB8D52FEC4D55DE70AED694F65AE6A450B412CCA15`) and a higher versionCode
-> (0.45.0-beta: `1208000350`; 0.46.0-beta: `1208000360`). Signing uses Android SDK Build Tools
+> (0.45.0-beta: `1208000350`; 0.46.0-beta: `1208000360`; 0.47.0-beta: `1208000370`). Signing uses Android SDK Build Tools
 > 36.0.0 with `--min-sdk-version 24` so that the v2 signature is kept for Android 9. Both in-app updaters accept a release only if it has
 > exactly one uploaded APK, a GitHub SHA-256 digest and a `vX.Y.Z[-pre]` tag equal to the APK's
 > versionName. Do not add a `bttv-update` metadata block to 32.0-based releases: the 0.44.x updater
