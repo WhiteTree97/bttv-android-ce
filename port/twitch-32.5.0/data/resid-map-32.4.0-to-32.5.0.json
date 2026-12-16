@@ -1,33 +1,33 @@
 {
- "7f060031": {
+ "7f06002c": {
   "name": "color/background_body",
-  "old": "7f060031",
+  "old": "7f06002c",
   "new": "7f06002c"
  },
- "7f0606c8": {
+ "7f0606c3": {
   "name": "color/text_base",
-  "old": "7f0606c8",
+  "old": "7f0606c3",
   "new": "7f0606c3"
  },
- "7f0606da": {
+ "7f0606d5": {
   "name": "color/text_link",
-  "old": "7f0606da",
+  "old": "7f0606d5",
   "new": "7f0606d5"
  },
  "7f070162": {
   "name": "dimen/default_margin_double",
   "old": "7f070162",
-  "new": "7f070162"
+  "new": "7f07015f"
  },
  "7f0702a9": {
   "name": "dimen/headline_text_size",
   "old": "7f0702a9",
-  "new": "7f0702a9"
+  "new": "7f0702a6"
  },
- "7f0805f7": {
+ "7f080620": {
   "name": "drawable/ic_settings",
-  "old": "7f0805f7",
-  "new": "7f080620"
+  "old": "7f080620",
+  "new": "7f080622"
  },
  "7f090005": {
   "name": "font/inter_regular",
@@ -49,75 +49,75 @@
   "old": "7f0b00d7",
   "new": "7f0b00d7"
  },
- "7f0b0956": {
+ "7f0b0952": {
   "name": "id/fragment_container",
-  "old": "7f0b0956",
-  "new": "7f0b0952"
+  "old": "7f0b0952",
+  "new": "7f0b0931"
  },
- "7f0b0c06": {
+ "7f0b0c01": {
   "name": "id/menu_item_description",
-  "old": "7f0b0c06",
-  "new": "7f0b0c01"
+  "old": "7f0b0c01",
+  "new": "7f0b0bd9"
  },
- "7f0b0c08": {
+ "7f0b0c03": {
   "name": "id/menu_item_title",
-  "old": "7f0b0c08",
-  "new": "7f0b0c03"
+  "old": "7f0b0c03",
+  "new": "7f0b0bdb"
  },
- "7f0b10a1": {
+ "7f0b109c": {
   "name": "id/react_test_id",
-  "old": "7f0b10a1",
-  "new": "7f0b109c"
+  "old": "7f0b109c",
+  "new": "7f0b1067"
  },
- "7f0b120d": {
+ "7f0b1208": {
   "name": "id/section_subtitle",
-  "old": "7f0b120d",
-  "new": "7f0b1208"
+  "old": "7f0b1208",
+  "new": "7f0b11d0"
  },
- "7f0b120e": {
+ "7f0b1209": {
   "name": "id/section_summary",
-  "old": "7f0b120e",
-  "new": "7f0b1209"
+  "old": "7f0b1209",
+  "new": "7f0b11d1"
  },
- "7f0b120f": {
+ "7f0b120a": {
   "name": "id/section_title",
-  "old": "7f0b120f",
-  "new": "7f0b120a"
+  "old": "7f0b120a",
+  "new": "7f0b11d2"
  },
- "7f0b1256": {
+ "7f0b1250": {
   "name": "id/settings_wrapper",
-  "old": "7f0b1256",
-  "new": "7f0b1250"
+  "old": "7f0b1250",
+  "new": "7f0b1218"
  },
- "7f0b139a": {
+ "7f0b1394": {
   "name": "id/stream_recaps_shelf_compose_content",
-  "old": "7f0b139a",
-  "new": "7f0b1394"
+  "old": "7f0b1394",
+  "new": "7f0b135c"
  },
- "7f0b1524": {
+ "7f0b151e": {
   "name": "id/toggle",
-  "old": "7f0b1524",
-  "new": "7f0b151e"
+  "old": "7f0b151e",
+  "new": "7f0b14e4"
  },
  "7f0e03e3": {
   "name": "layout/settings_activity",
   "old": "7f0e03e3",
-  "new": "7f0e03e3"
+  "new": "7f0e03cc"
  },
- "7f0e03eb": {
+ "7f0e03ea": {
   "name": "layout/settings_section_header",
-  "old": "7f0e03eb",
-  "new": "7f0e03ea"
+  "old": "7f0e03ea",
+  "new": "7f0e03d3"
  },
- "7f0e0456": {
+ "7f0e0455": {
   "name": "layout/sub_menu_recycler_item",
-  "old": "7f0e0456",
-  "new": "7f0e0455"
+  "old": "7f0e0455",
+  "new": "7f0e043e"
  },
- "7f0e0490": {
+ "7f0e048f": {
   "name": "layout/toggle_menu_recycler_item",
-  "old": "7f0e0490",
-  "new": "7f0e048f"
+  "old": "7f0e048f",
+  "new": "7f0e0475"
  },
  "7f150019": {
   "name": "string/abc_action_bar_up_description",

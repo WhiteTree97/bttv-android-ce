@@ -1,4 +1,4 @@
-"""BTTV CE release identity and branding for the Twitch 32.4.0 binary manifest and resource table.
+"""BTTV CE release identity and branding for the Twitch 32.5.0 binary manifest and resource table.
 
 Same rules as the 0.45.0-beta identity; adds the BTTV CE launcher label
 (application and ViewerLandingActivity android:label -> literal "BTTV CE") and
@@ -11,7 +11,7 @@ Applies the identity of the published BTTV CE lineage (31.2-based 0.44.2-beta) t
   that Android keys on the package: provider authorities, the signature-level receiver permission
   and the Amazon login callback host (the same set as the 31.2 AndroidManifest.xml.patch, plus the
   32.0 CrossAppContextProvider authority). Component class names are left untouched.
-* versionCode 3204006 -> 1208000370 and versionName 32.4.0 -> 0.47.0-beta (32.0 port: 3200006 -> 1208000350, 0.45.0-beta).
+* versionCode 3205006 -> 1208000380 and versionName 32.5.0 -> 0.48.0-beta (32.0 port: 3200006 -> 1208000350, 0.45.0-beta).
 * one new uses-permission android.permission.REQUEST_INSTALL_PACKAGES (Android's installer prompt
   for the in-app updater; 31.2 declared the same permission).
 * resources.arsc package name, as in the published 31.2 release (same length-fixed field).
@@ -23,14 +23,14 @@ import sys
 
 OLD = 'tv.twitch.android.app'
 NEW = 'tv.twitch.bttvandroid.app'
-STOCK_CODE = 3204006
-STOCK_NAME = '32.4.0'
-VERSION_CODE = 1208000370
-VERSION_NAME = '0.47.0-beta'
+STOCK_CODE = 3205006
+STOCK_NAME = '32.5.0'
+VERSION_CODE = 1208000380
+VERSION_NAME = '0.48.0-beta'
 LABEL = 'BTTV CE'
-APP_NAME = 0x7F1500F6  # @string/app_name in 32.4.0 (32.3.0: 0x7F1500F7)
+APP_NAME = 0x7F1500EE  # @string/app_name in 32.5.0 (32.4.0: 0x7F1500F6)
 LANDING = 'tv.twitch.android.feature.viewer.landing.ViewerLandingActivity'
-STOCK_BACKGROUND = 0x7F0606EA  # @color/twitch_purple in 32.4.0 (32.3.0 used @color/black)
+STOCK_BACKGROUND = 0x7F0606EA  # @color/twitch_purple in 32.5.0 and 32.4.0 (32.3.0 used @color/black)
 BTTV_BACKGROUND = 0xFF00FAFA
 # CE settings screen, declared exactly as in 0.45.0-beta (not exported).
 CE_ACTIVITY = 'bttv.port.CeSettingsActivity'

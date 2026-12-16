@@ -1,0 +1,33 @@
+{
+ "note": "BTTV CE: Twitch 32.4.0 -> 32.5.0 names used by the CE classes (stage 37A). Classes are rewritten in one simultaneous pass; members first.",
+ "classes": {
+  "Lan2;": "Lnc2;",
+  "Lcli;": "Lc6i;",
+  "Lhyf;": "Lhkf;",
+  "Li8f;": "Lhve;",
+  "Libw;": "Lztv;",
+  "Lpsx;": "Ln8x;",
+  "Lq8x;": "Ll1t;",
+  "Lrkl;": "Ld5l;",
+  "Lrl20;": "Lk020;",
+  "Lrmc;": "Ldbc;",
+  "Lszc;": "Lioc;",
+  "Ltkl;": "Lf5l;",
+  "Luq0;": "Lhn0;",
+  "Luwi;": "Lvhi;",
+  "Lvki;": "Lu5i;",
+  "Lvx9;": "Lwk9;",
+  "Lwmz;": "Le1z;",
+  "Lxnc;": "Lkcc;",
+  "Lym2;": "Llc2;",
+  "Lzjl;": "Lk4l;",
+  "Lzm2;": "Lmc2;",
+  "Lzz70;": "Lxd70;"
+ },
+ "members": {
+  "Lgxd;->q(Ljava/lang/String;Ljava/lang/String;Lcli;ILq8x;Lvx9;II)V": "Lgqb;->t(Ljava/lang/String;Ljava/lang/String;Lc6i;ILl1t;Lwk9;II)V",
+  "Lhyf;->k()Ljava/io/InputStream;": "Lhkf;->o()Ljava/io/InputStream;",
+  "Lhyf;->m()I": "Lhkf;->r()I",
+  "Lvki;->v()Lzjl;": "Lu5i;->o()Lk4l;"
+ }
+}

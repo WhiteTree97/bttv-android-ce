@@ -2,6 +2,19 @@
 
 # Unreleased (master)
 
+# 0.48.0-beta
+- Update to Twitch 32.5.0 (Android 9+, ARM64 and ARMv7).
+- Same app and signing identity: installs over 0.47.0-beta and earlier and keeps your login and
+  settings; the in-app update card offers this release.
+- `:` emote suggestions: BTTV, FFZ and 7TV emotes appear after the first letter, are listed
+  alphabetically together with Twitch's own suggestions (Twitch's order is kept), and up to 25 are
+  shown instead of 8.
+- Fixed `:` suggestions disappearing, and tapping them doing nothing, on Twitch 32.5.0.
+- Show Deleted Messages, Channel Points auto-claim, the emote picker and chat clip cards carried over
+  to Twitch 32.5.0.
+- The build instructions now rebuild this release from Twitch 32.5.0 and the published 0.47.0-beta
+  APK (`port/twitch-32.5.0`).
+
 # 0.47.0-beta
 - Update to Twitch 32.4.0 (Android 9+, ARM64 and ARMv7).
 - Same app and signing identity: installs over 0.46.0-beta, 0.45.0-beta and 0.44.2-beta and keeps your

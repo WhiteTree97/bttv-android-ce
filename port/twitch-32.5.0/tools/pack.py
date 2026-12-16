@@ -1,11 +1,11 @@
-"""BTTV CE APK (unsigned) from Twitch 32.4.0.
+"""BTTV CE APK (unsigned) from Twitch 32.5.0.
 
-base       APKEditor 1.4.9 merge of the 32.4.0 apkm (pinned by SHA-256)
+base       APKEditor 1.4.9 merge of the 32.5.0 apkm (pinned by SHA-256)
 identity   identity.py outputs: AndroidManifest.xml, resources.arsc, ic_launcher.xml
 dex        build.py DEX set: classes{,2..5}.dex replace stock, classes6.dex must equal stock,
            classes7.dex and classes8.dex are added
 prelude    data/bttv32-timestamps.js (added as assets/bttv32-timestamps.js)
-published  BTTV CE 0.46.0-beta APK (pinned): source of CE's non-code files, copied byte for byte with
+published  BTTV CE 0.47.0-beta APK (pinned): source of CE's non-code files, copied byte for byte with
            their original compression: com/bttv/** (bundled OkHttp resources),
            META-INF/bttv-badgehttp-components/**, assets/bttv/licenses/**, lib/<abi>/libglide-webp.so
 
@@ -24,8 +24,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from apkzip import build, parse, replace  # noqa: E402
 
-BASE_SHA = '3A812FDCDDAEAEFFF1CE52B409037ECD956CC2E20D2679DF44870445BD9B0691'
-PUBLISHED_SHA = '69DA85A0B2BA48F4EA2A7267324ADC7422B1AAB435E976D635AC0E22763AFF40'
+BASE_SHA = 'DF9DAB9BA60EAECE437CF90FBE07BC3B2E1CBAED77E583FD609C0D2F71A27803'
+PUBLISHED_SHA = '342A67580A03BF00EFC4143BCC1D581BAA3CE51EC864C2CF0C2F9108BB7EF393'
 SIGNATURE = re.compile(rb'^(META-INF/[^/]+\.(SF|RSA|EC|DSA)|META-INF/MANIFEST\.MF|stamp-cert-sha256)$')
 CE_FILES = (b'com/bttv/', b'META-INF/bttv-badgehttp-components/', b'assets/bttv/licenses/')
 WEBP = (b'lib/arm64-v8a/libglide-webp.so', b'lib/armeabi-v7a/libglide-webp.so')
@@ -42,7 +42,7 @@ def main():
     a = cli.parse_args()
     base, published = open(a.base, 'rb').read(), open(a.published, 'rb').read()
     assert sha(base) == BASE_SHA, 'unexpected merged base'
-    assert sha(published) == PUBLISHED_SHA, 'unexpected 0.46.0-beta APK'
+    assert sha(published) == PUBLISHED_SHA, 'unexpected 0.47.0-beta APK'
     entries = parse(base)
     entries = [e for e in entries if not SIGNATURE.match(e['name'])]
     names = [e['name'] for e in entries]

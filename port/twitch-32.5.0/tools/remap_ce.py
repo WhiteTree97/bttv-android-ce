@@ -1,13 +1,11 @@
-"""Carry the BTTV CE classes of 0.46.0-beta (Twitch 32.3.0) over to Twitch 32.4.0.
+"""Carry the BTTV CE classes of 0.47.0-beta (Twitch 32.4.0) over to Twitch 32.5.0.
 
-Input: apktool-decoded smali of the published 0.46.0-beta APK and of the stock 32.4.0 base APK.
-1. Select exactly the CE classes: DEX7 and DEX8 of 0.46.0-beta, minus the stock 32.3.0 classes that
-   the 0.46.0-beta build relocated there (listed in data/stock-in-ce046-dex7.txt).
+Input: apktool-decoded smali of the published 0.47.0-beta APK and of the stock 32.5.0 base APK.
+1. Select exactly the CE classes: DEX7 and DEX8 of 0.47.0-beta, minus the stock 32.4.0 classes that
+   the 0.47.0-beta build relocated there (listed in data/stock-in-ce047-dex7.txt).
 2. Rewrite obfuscated Twitch class names, renamed members and changed resource IDs (one pass,
    simultaneous, so swapped names cannot chain).
-3. Apply structural rewrites for classes that no longer exist (sjo: the legacy main Settings presenter
-   that 32.4.0 removed; the SettingsEntry check for it becomes a constant false).
-4. Verify statically: every class, method and field CE references must exist in 32.4.0
+3. Verify statically: every class, method and field CE references must exist in 32.5.0
    (searching superclasses and interfaces) or belong to the Android/Java platform.
 
 Usage: remap_ce.py <old-decoded> <new-decoded> <remap.json> <resid-map.json> <out-dir> <stock-list> [known-unresolved.txt]
@@ -26,12 +24,11 @@ TYPE = re.compile(r'(?<![\w$/-])L[\w$/-]+;')
 MREF = re.compile(r'(L[\w$/-]+;)->([\w$<>-]+)(\([^)]*\)\S+)')
 FREF = re.compile(r'(L[\w$/-]+;)->([\w$-]+):(\S+)')
 RESID = re.compile(r'0x7f[0-9a-f]{6}\b')
-SJO = re.compile(r'^(    )instance-of (\w+), \w+, Lsjo;$', re.M)
 
 
 def is_ce(dex, name, stock):
-    # 0.46.0-beta layout: DEX7 and DEX8 hold the CE classes (CE code, bundled OkHttp under
-    # com/bttv/badgehttp, apksig for the updater) plus a few relocated stock 32.3.0 classes.
+    # 0.47.0-beta layout: DEX7 and DEX8 hold the CE classes (CE code, bundled OkHttp under
+    # com/bttv/badgehttp, apksig for the updater) plus a few relocated stock 32.4.0 classes.
     return dex in ('smali_classes7', 'smali_classes8') and name not in stock
 
 
@@ -80,10 +77,6 @@ def has(classes, owner, member, kind, seen=None):
 
 
 def remap_text(text, cmap, members, resids, notes):
-    def sjo(m):
-        notes.append('sjo instance-of -> false')
-        return '%sconst/4 %s, 0x0  # 32.4.0: the legacy main Settings presenter (sjo) no longer exists' % m.groups()
-    text = SJO.sub(sjo, text)
     for old, new in members.items():
         text = text.replace(old, '\0' + new + '\0')   # protect from the class pass
 
@@ -128,7 +121,7 @@ def main(old_root, new_root, remap_path, resid_path, out_dir, stock_path, known=
     duplicates = sorted(set(selected) & set(classes))
     universe = dict(classes)
     universe.update(ce)
-    problems = {'duplicate class (exists in 32.4.0): ' + d for d in duplicates}
+    problems = {'duplicate class (exists in 32.5.0): ' + d for d in duplicates}
     for n, (_, t) in selected.items():
         for line in t.split('\n'):
             s = line.strip()

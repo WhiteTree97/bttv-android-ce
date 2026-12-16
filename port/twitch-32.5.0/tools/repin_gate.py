@@ -1,15 +1,15 @@
-"""Re-pin the CE bundle gate (bttv/port/TimestampAssets) from the Twitch 32.3.0 Hermes bundle
-to the 32.4.0 one. The gate is not relaxed: it still requires the exact size and SHA-256.
+"""Re-pin the CE bundle gate (bttv/port/TimestampAssets) from the Twitch 32.4.0 Hermes bundle
+to the 32.5.0 one. The gate is not relaxed: it still requires the exact size and SHA-256.
 
-Usage: repin_gate.py <TimestampAssets.smali> <stock 32.4.0 index.android.bundle>
-Refuses unless the 32.3.0 pins occur exactly as expected (2 hash strings, 1 size constant).
+Usage: repin_gate.py <TimestampAssets.smali> <stock 32.5.0 index.android.bundle>
+Refuses unless the 32.4.0 pins occur exactly as expected (2 hash strings, 1 size constant).
 """
 import hashlib
 import os
 import sys
 
-OLD_SHA = '1986c8118e48c9e70c4824558773711e7c19ab46695b796a31dfd8b5a3e9672e'
-OLD_SIZE = 31780176
+OLD_SHA = '5af83456a314329adf219e2e308b1a94c9891f16cd40af0fba3dcbd6851b3408'
+OLD_SIZE = 33604172
 
 
 def main(smali, bundle):
