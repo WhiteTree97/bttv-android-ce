@@ -38,6 +38,8 @@ not presented as CE-managed support or translation services.
 - Four animation modes: Animate forever, Animate (follows Twitch's Animated Emotes setting), Static and Disabled
 - Third-party emotes in the native emote picker
 - Emote autocomplete, with the same animation modes
+- 7TV zero-width (overlay) emotes, drawn on top of the emote before them (can be turned off)
+- 7TV personal emotes of 7TV subscribers, shown on their own messages (can be turned off)
 - Frequently Used emotes
 - Emote details
 
@@ -63,8 +65,7 @@ not presented as CE-managed support or translation services.
 ## Known issues
 
 - Anonymous Chat is read-only. Enabling or disabling it requires restarting the app.
-- 7TV zero-width emotes are not supported.
-- Personal emotes are not currently supported.
+- Personal emotes appear once 7TV announces the chatter's set, which happens when they are active in chat with the 7TV extension or Chatterino7.
 - Push notifications may not work.
 - <span id="no-tv">BTTV Android CE is not designed for Android TV, as it modifies the Twitch mobile app rather than the Twitch Android TV app.</span>
 
@@ -87,8 +88,8 @@ BTTV Android CE installs alongside the official Twitch app (package `tv.twitch.b
   turned on or off in BTTV CE Settings → Updates & About, and you can check manually there.
 - An update is only installed after you confirm it. It must be the same app, signed by the same
   release key, with a higher version. Android's own installer prompt does the installation.
-- **0.47.0-beta → 0.48.0-beta:** your current in-app updater offers 0.48.0-beta. Your login and
-  settings are kept. You can also install the APK manually over the existing app. 0.46.0-beta and
+- **0.48.0-beta → 0.48.1-beta:** your current in-app updater offers 0.48.1-beta. Your login and
+  settings are kept. You can also install the APK manually over the existing app. 0.47.0-beta and
   earlier update the same way.
 - Release signing certificate SHA-256:
   `C03ABF50F3E83F3976BEC5FB8D52FEC4D55DE70AED694F65AE6A450B412CCA15`. An APK signed with a
@@ -100,7 +101,7 @@ BTTV Android CE installs alongside the official Twitch app (package `tv.twitch.b
 
 # Build it yourself
 
-> These instructions rebuild BTTV Android CE **0.48.0-beta** from version **32.5.0 (3205006)** of the
+> These instructions rebuild BTTV Android CE **0.48.1-beta** from version **32.5.0 (3205006)** of the
 > official Twitch Android app. Make sure you use the correct version before creating an issue!
 
 The build kit is in [port/twitch-32.5.0](port/twitch-32.5.0). It carries the BTTV CE classes and files of
@@ -130,19 +131,19 @@ The resulting app requires Android 9 or later and supports ARM64 and ARMv7.
      --apkm tv.twitch.android.app_32.5.0-3205006.apkm \
      --ce047 BTTV-Android-CE-v0.47.0-beta.apk \
      --apktool apktool_2.9.3.jar --apkeditor APKEditor-1.4.9.jar \
-     --work build-work --output BTTV-Android-CE-v0.48.0-beta-unsigned.apk
+     --work build-work --output BTTV-Android-CE-v0.48.1-beta-unsigned.apk
    ```
 
    The script stops if any input differs from its pin. On success it prints `PASS`: the output is
-   byte-identical to the unsigned build of the published 0.48.0-beta release. `build-work` and the
+   byte-identical to the unsigned build of the published 0.48.1-beta release. `build-work` and the
    output must not exist yet; delete `build-work` afterwards.
 3. Sign it with your own key (the output is already aligned for 16 KiB pages):
 
    ```bash
    apksigner sign --ks your-key.p12 --min-sdk-version 24 \
      --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
-     --out BTTV-Android-CE-v0.48.0-beta.apk BTTV-Android-CE-v0.48.0-beta-unsigned.apk
-   apksigner verify --verbose BTTV-Android-CE-v0.48.0-beta.apk
+     --out BTTV-Android-CE-v0.48.1-beta.apk BTTV-Android-CE-v0.48.1-beta-unsigned.apk
+   apksigner verify --verbose BTTV-Android-CE-v0.48.1-beta.apk
    ```
 
    On Windows, [port/twitch-32.5.0/sign.ps1](port/twitch-32.5.0/sign.ps1) does the same with pinned

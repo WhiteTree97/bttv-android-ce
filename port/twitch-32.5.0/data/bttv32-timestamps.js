@@ -6,7 +6,7 @@
         ['Anonymous Chat (restart required)', 256], ['Auto-Claim Bonus Channel Points', 512]
     ];
     var listeners = new Set(), native;
-    var value = 7 | 8 | 512;
+    var value = 7 | 8 | 512 | 1024 | 2048;
     var staticCatalogs = new WeakMap();
 
 
@@ -15,7 +15,7 @@
         var next;
         try { next = native.snapshot(); }
         catch (unavailable) { return; }
-        if (!Number.isInteger(next) || next < 0 || next >= 2048 || value === next) return;
+        if (!Number.isInteger(next) || next < 0 || next >= 4096 || value === next) return;
         var delta = value ^ next;
         value = next;
         listeners.forEach(function (listener) { listener(); });
@@ -47,13 +47,18 @@
     function mode() { return (value >> 3) & 3; }
     function permits(nativeMotion) { return mode() === 0 || (mode() === 1 && nativeMotion === true); }
     function eligible(item) { return enabled(item.provider) && (mode() !== 3 || !item.animated); }
+    // Static mode drops animated emotes; with 7TV Zero-Width Emotes off, overlays stay plain text.
+    var filteredCatalogs = [null, new WeakMap(), new WeakMap(), new WeakMap()];
     function catalog(items) {
-        if (mode() !== 3) return items;
-        var filtered = staticCatalogs.get(items);
+        var kind = (mode() === 3 ? 1 : 0) | ((value & 1024) === 0 ? 2 : 0);
+        if (!kind) return items;
+        var filtered = filteredCatalogs[kind].get(items);
         if (!filtered) {
             filtered = new Map();
-            items.forEach(function (item, code) { if (!item || !item.animated) filtered.set(code, item); });
-            staticCatalogs.set(items, filtered);
+            items.forEach(function (item, code) {
+                if (!item || (!((kind & 1) && item.animated) && !((kind & 2) && item.zeroWidth))) filtered.set(code, item);
+            });
+            filteredCatalogs[kind].set(items, filtered);
         }
         return filtered;
     }
@@ -252,6 +257,8 @@
     var EMPTY = new Map();
     var MAX_BYTES = 4 * 1024 * 1024;
     var TTL = 10 * 60 * 1000, RETRY = 60 * 1000, MAX_CHANNELS = 8;
+    // BTTV's global overlay emotes (drawn on top of the emote before them).
+    var BTTV_ZERO_WIDTH = ['SoSnowy', 'IceCold', 'SantaHat', 'TopHat', 'ReinDeer', 'CandyCane', 'cvMask', 'cvHazmat'];
 
     function channel(value) {
         if (typeof value === 'number' && !Number.isSafeInteger(value)) return '';
@@ -268,7 +275,7 @@
             scope: channelId ? 'channel' : 'global', source: source, flags: flags || 0,
             url: image.url, format: image.format, width: image.width || null, height: image.height || null,
             animated: image.animated === true, fallback: image.fallback || null,
-            pickerPreview: image.pickerPreview || null
+            pickerPreview: image.pickerPreview || null, zeroWidth: image.zeroWidth === true
         });
     }
     function parse(data, isChannel, channelId, allowAnimation) {
@@ -286,7 +293,8 @@
                 var source = isChannel ? (index === 1 ? 'sharedEmotes' : 'channelEmotes') : 'global';
                 map.set(item.code, staticPNG || animatedGIF ? entry('bttv', item.id, item.code, channelId, source,
                     {url: CDN + item.id + (animatedGIF ? '/1x' : '/2x'),
-                        format: animatedGIF ? 'gif' : 'png', animated: animatedGIF}) : null);
+                        format: animatedGIF ? 'gif' : 'png', animated: animatedGIF,
+                        zeroWidth: !isChannel && BTTV_ZERO_WIDTH.indexOf(item.code) >= 0}) : null);
             });
         });
         return map;
@@ -388,7 +396,7 @@
         // The verified 31.2 live lookup uses provider-first and global-first per provider.
         var precedence = {'7tv': 0, bttv: 1, ffz: 2};
         var itemFields = ['provider', 'id', 'code', 'scope', 'channelId', 'source', 'flags', 'url',
-            'format', 'width', 'height', 'animated', 'fallback', 'pickerPreview'];
+            'format', 'width', 'height', 'animated', 'fallback', 'pickerPreview', 'zeroWidth'];
         function share(previous, incoming) {
             if (previous === incoming) return previous;
             var same = previous.size === incoming.size, keys = previous.keys();
@@ -489,7 +497,7 @@
             var previous = [], current = EMPTY_SNAPSHOT, pickerSnapshot, lastResources;
             var readRevision = -1, preferenceKey = -1;
             function syncInputs() {
-                var key = (config.get() & 7) | (config.mode() === 3 ? 8 : 0);
+                var key = (config.get() & 7) | (config.mode() === 3 ? 8 : 0) | (config.get() & 3072);
                 if (readRevision === revision && preferenceKey === key) return false;
                 readRevision = revision;
                 preferenceKey = key;
@@ -580,34 +588,78 @@
     // Conservative token boundaries: Unicode letters/digits/combining marks, '_' and '@'
     // are not punctuation. No substring substitutions in words, usernames or URL segments.
     function boundary(c) { return c === undefined || /[\s.,!?;:'"()[\]{}<>\u2026\u2018\u2019\u201c\u201d]/u.test(c); }
-    function augment(body, emotes, segments, catalog) {
+    function augment(body, emotes, segments, catalog, personal) {
         var original = {emotes: emotes, images: EMPTY};
         if (typeof body !== 'string' || body.length > 16384 || !Array.isArray(emotes) || !Array.isArray(segments) ||
                 segments.some(function (s) { return !s || typeof s.text !== 'string'; }) ||
                 segments.map(function (s) { return s.text; }).join('') !== body) return original;
-        var chars = Array.from(body), offset = 0, extra = [], images = new Map();
+        var chars = Array.from(body), offset = 0, extra = [], items = [], images = new Map();
+        // A sender's personal 7TV set wins over channel and global emotes.
+        var trees = personal && personal.tree ? [personal.tree, catalog.tree] : [catalog.tree];
         segments.forEach(function (segment) {
             var length = Array.from(segment.text).length, end = offset + length;
             if (segment.kind === 'text' && !segment.moderated) {
                 for (var i = offset; i < end && extra.length < 64; i++) {
                     if (!boundary(chars[i - 1])) continue;
-                    var node = catalog.tree, winner = null, stop = -1;
-                    for (var j = i; j < end && j - i < 64; j++) {
-                        node = node.next.get(chars[j]);
-                        if (!node) break;
-                        if (node.item && boundary(chars[j + 1])) { winner = node.item; stop = j; }
+                    var winner = null, stop = -1;
+                    for (var t = 0; t < trees.length && !winner; t++) {
+                        var node = trees[t];
+                        for (var j = i; j < end && j - i < 64; j++) {
+                            node = node.next.get(chars[j]);
+                            if (!node) break;
+                            if (node.item && boundary(chars[j + 1])) { winner = node.item; stop = j; }
+                        }
                     }
                     if (!winner || emotes.some(function (e) { return e && e.start <= stop && e.end >= i; })) continue;
                     var namespace = winner.provider === 'bttv' ? 'bttv32:' : 'bttv32:' + winner.provider + ':';
                     var id = namespace + winner.id + ':' + encodeURIComponent(winner.code);
                     images.set(id, winner);
                     extra.push({id: id, start: i, end: stop});
+                    items.push(winner);
                     i = stop;
                 }
             }
             offset = end;
         });
-        return extra.length ? {emotes: emotes.concat(extra), images: images} : original;
+        if (!extra.length) return original;
+        return stack(chars, emotes, extra, items, images);
+    }
+    // Zero-width emotes: an overlay separated from the emote before it (Twitch or CE) by
+    // whitespace only is drawn on top of that emote. The overlay's text and the whitespace
+    // before it become one hidden range; the base range gets a stack id.
+    function stack(chars, emotes, extra, items, images) {
+        var list = [];
+        emotes.forEach(function (e) {
+            if (e && Number.isInteger(e.start) && Number.isInteger(e.end)) list.push({range: e, item: null});
+        });
+        extra.forEach(function (e, k) { list.push({range: e, item: items[k]}); });
+        list.sort(function (a, b) { return a.range.start - b.range.start; });
+        var anchor = null, anchors = [], hidden = [], removed = new Set();
+        list.forEach(function (entry) {
+            var range = entry.range;
+            if (entry.item && entry.item.zeroWidth && anchor && range.start > anchor.end + 1 &&
+                    anchor.overlays.length < 4 && /^\s+$/u.test(chars.slice(anchor.end + 1, range.start).join(''))) {
+                anchor.overlays.push(entry.item);
+                hidden.push({id: 'bttv32:-zw:' + hidden.length, start: anchor.end + 1, end: range.end});
+                removed.add(range);
+                anchor.end = range.end;
+                return;
+            }
+            anchor = {entry: entry, end: range.end, overlays: []};
+            anchors.push(anchor);
+        });
+        if (!hidden.length) return {emotes: emotes.concat(extra), images: images};
+        var replaced = new Map();
+        anchors.forEach(function (a, n) {
+            if (!a.overlays.length) return;
+            var range = a.entry.range, id = 'bttv32:stack:' + n;
+            images.set(id, Object.freeze({stack: true, base: a.entry.item, baseId: range.id,
+                overlays: Object.freeze(a.overlays.slice())}));
+            replaced.set(range, Object.assign({}, range, {id: id}));
+        });
+        function swap(e) { return replaced.get(e) || e; }
+        return {emotes: emotes.map(swap).concat(extra.filter(function (e) { return !removed.has(e); }).map(swap), hidden),
+            images: images};
     }
     return {channel: channel, validCode: validCode, entry: entry, parse: parse,
         snapshot: snapshot, augment: augment, createCatalogs: createCatalogs};
@@ -776,8 +828,7 @@
     }
 
     function stvImage(item, data) {
-        if (typeof data.animated !== 'boolean' || (item.flags & STV_ZERO_WIDTH_ENTRY) ||
-                (data.flags & STV_ZERO_WIDTH_EMOTE) || !data.host ||
+        if (typeof data.animated !== 'boolean' || !data.host ||
                 https(data.host.url) !== STV_CDN + item.id ||
                 !Array.isArray(data.host.files) || data.host.files.length > 32) return null;
         var base = STV_CDN + item.id + '/';
@@ -822,17 +873,19 @@
         }
         return null;
     }
-    function parseSTVSet(set, channelId) {
+    function parseSTVSet(set, channelId, personal) {
         if (!set || !stvId(set.id) || !bitfield(set.flags) ||
                 !Array.isArray(set.emotes) || set.emotes.length > MAX_ENTRIES) throw Error('7tv_set');
         var map = new Map();
-        if (set.flags & STV_PERSONAL_SET) return map;
+        if (!personal && (set.flags & STV_PERSONAL_SET)) return map;
         set.emotes.forEach(function (item) {
             var data = item && item.data;
             if (!data || !stvId(item.id) || data.id !== item.id || !core.validCode(item.name) ||
                     !bitfield(item.flags) || !bitfield(data.flags) || data.lifecycle !== 3 ||
                     data.listed !== true || (data.flags & (STV_PRIVATE | STV_TWITCH_DISALLOWED))) return;
             var image = stvImage(item, data);
+            if (image && ((item.flags & STV_ZERO_WIDTH_ENTRY) || (data.flags & STV_ZERO_WIDTH_EMOTE)))
+                image.zeroWidth = true;
             // The active set's name is the chat alias, which can differ from the asset name.
             map.set(item.name, image ? core.entry('7tv', item.id, item.name, channelId,
                 set.id, image, item.flags) : null);
@@ -853,12 +906,16 @@
         }};
     }
 
-    return [
+    var list = [
         {name: '7tv', globalUrl: STV + 'emote-sets/global', channelUrl: function (id) { return STV + 'users/twitch/' + id; },
             parse: parseSTV},
         {name: 'ffz', globalUrl: FFZ + 'set/global', channelUrl: function (id) { return FFZ + 'room/id/' + id; },
             parse: parseFFZ}
     ];
+    // A 7TV subscriber's personal set (flag 4), shown only on that chatter's own messages.
+    list.personal = function (set) { return parseSTVSet(set, '', true); };
+    list.stvId = stvId;
+    return list;
 }));
 
 /* Live-only additions to the pinned Twitch category strip and SectionList. */
@@ -1652,6 +1709,179 @@
         return catalogs;
     }
 
+    var personal = (function () {
+        var EVENTS = 'wss://events.7tv.io/v3', SETS = 'https://api.7tv.app/v3/emote-sets/';
+        var users = new Map(), sets = new Map(), loading = new Map(), failed = new Map(), refreshing = new Map();
+        var channels = new Map(), listeners = new Set(), cache = new Map();
+        var socket = null, ready = false, interval = 25000, watchdog = null, retry = null, idle = null, attempt = 0;
+        var revision = 0, diag = global.__bttv32Diag || function () {};
+        function config() { return global.__bttv32SettingsParity; }
+        function allowed() { var c = config(); return !!c && c.enabled('7tv') && (c.get() & 2048) !== 0; }
+        function validSet(id) { return !!providers && typeof providers.stvId === 'function' && providers.stvId(id); }
+        function changed() { revision++; cache.clear(); listeners.forEach(function (fn) { fn(); }); }
+        function store(id, data) {
+            var map;
+            try { map = providers.personal(data); } catch (unavailable) { map = null; }
+            if (!(map instanceof Map)) return;
+            if (!sets.has(id) && sets.size >= 512) sets.delete(sets.keys().next().value);
+            sets.set(id, map);
+            diag('7tv personal set', id, map.size);
+            changed();
+        }
+        function load(id) {
+            if (loading.has(id) || (failed.has(id) && Date.now() - failed.get(id) < 60000) ||
+                    loading.size >= 8 || typeof global.XMLHttpRequest !== 'function') return;
+            var xhr;
+            try {
+                xhr = new global.XMLHttpRequest();
+                loading.set(id, xhr);
+                xhr.open('GET', SETS + id, true);
+                xhr.withCredentials = false;
+                xhr.timeout = 15000;
+                xhr.setRequestHeader('Accept', 'application/json');
+                xhr.onload = function () {
+                    loading.delete(id);
+                    var data = null;
+                    try {
+                        if (xhr.status === 200 && typeof xhr.responseText === 'string' &&
+                                xhr.responseText.length <= 4 * 1024 * 1024) data = JSON.parse(xhr.responseText);
+                    } catch (unavailable) { data = null; }
+                    if (data && data.id === id) { failed.delete(id); store(id, data); }
+                    else failed.set(id, Date.now());
+                };
+                xhr.onerror = xhr.ontimeout = xhr.onabort = function () { loading.delete(id); failed.set(id, Date.now()); };
+                xhr.send(null);
+            } catch (unavailable) { loading.delete(id); failed.set(id, Date.now()); }
+        }
+        function refresh(id) {
+            if (refreshing.has(id)) return;
+            refreshing.set(id, global.setTimeout(function () { refreshing.delete(id); failed.delete(id); load(id); }, 2000));
+        }
+        function twitchUser(user) {
+            var list = user && Array.isArray(user.connections) ? user.connections : [];
+            for (var i = 0; i < list.length && i < 16; i++) {
+                if (list[i] && list[i].platform === 'TWITCH') return core.channel(list[i].id);
+            }
+            return '';
+        }
+        function dispatch(type, body) {
+            var object = body && body.object;
+            if (type === 'entitlement.create' || type === 'entitlement.delete') {
+                if (!object || object.kind !== 'EMOTE_SET' || !validSet(object.ref_id)) return;
+                var uid = twitchUser(object.user), owned = users.get(uid) || [];
+                diag('7tv entitlement', type, uid, object.ref_id);
+                if (!uid) return;
+                if (type === 'entitlement.create') {
+                    if (owned.indexOf(object.ref_id) < 0) {
+                        users.delete(uid);
+                        users.set(uid, owned.concat(object.ref_id).slice(-4));
+                        if (users.size > 5000) users.delete(users.keys().next().value);
+                        changed();
+                    }
+                    if (!sets.has(object.ref_id)) load(object.ref_id);
+                } else if (owned.indexOf(object.ref_id) >= 0) {
+                    var rest = owned.filter(function (id) { return id !== object.ref_id; });
+                    if (rest.length) users.set(uid, rest); else users.delete(uid);
+                    changed();
+                }
+            } else if (type === 'emote_set.update' && body && sets.has(body.id)) {
+                refresh(body.id);
+            }
+        }
+        function send(op, d) {
+            try { socket.send(JSON.stringify({op: op, d: d})); } catch (unavailable) { /* reconnect handles it */ }
+        }
+        function subscribe(id, op) {
+            ['entitlement.*', 'emote_set.*'].forEach(function (type) {
+                send(op, {type: type, condition: {ctx: 'channel', platform: 'TWITCH', id: id}});
+            });
+        }
+        function arm() {
+            if (watchdog !== null) global.clearTimeout(watchdog);
+            watchdog = global.setTimeout(function () { watchdog = null; close(true); }, Math.max(interval, 5000) * 3);
+        }
+        function close(again) {
+            var ws = socket;
+            socket = null; ready = false;
+            if (watchdog !== null) global.clearTimeout(watchdog);
+            watchdog = null;
+            if (ws) {
+                ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+                try { ws.close(); } catch (unavailable) { /* already closed */ }
+            }
+            if (again && channels.size && retry === null) {
+                var delay = Math.min(300000, 2000 * Math.pow(2, Math.min(attempt++, 8))) + Math.floor(Math.random() * 1000);
+                retry = global.setTimeout(function () { retry = null; open(); }, delay);
+            }
+        }
+        function open() {
+            if (socket || retry !== null || !channels.size || !allowed() || typeof global.WebSocket !== 'function') return;
+            var ws;
+            try { ws = new global.WebSocket(EVENTS); } catch (unavailable) { close(true); return; }
+            socket = ws;
+            arm();
+            ws.onmessage = function (event) {
+                if (socket !== ws) return;
+                var message;
+                try { message = typeof event.data === 'string' && event.data.length < 1048576 ? JSON.parse(event.data) : null; }
+                catch (unavailable) { message = null; }
+                if (!message || typeof message.op !== 'number') return;
+                arm();
+                if (message.op === 1) {
+                    var d = message.d || {};
+                    interval = Number.isFinite(d.heartbeat_interval) && d.heartbeat_interval >= 1000 ? d.heartbeat_interval : 25000;
+                    ready = true; attempt = 0;
+                    diag('7tv events hello', channels.size);
+                    channels.forEach(function (count, id) { subscribe(id, 35); });
+                    arm();
+                } else if (message.op === 0 && message.d) {
+                    dispatch(message.d.type, message.d.body);
+                } else if (message.op === 4 || message.op === 7) {
+                    close(true);
+                }
+            };
+            ws.onclose = ws.onerror = function () { if (socket === ws) { diag('7tv events closed'); close(true); } };
+        }
+        function watch(id) {
+            if (!id) return function () {};
+            if (idle !== null) { global.clearTimeout(idle); idle = null; }
+            var count = channels.get(id) || 0;
+            channels.set(id, count + 1);
+            if (!count && socket && ready) subscribe(id, 35);
+            open();
+            return function () {
+                var left = (channels.get(id) || 1) - 1;
+                if (left > 0) { channels.set(id, left); return; }
+                channels.delete(id);
+                if (socket && ready) subscribe(id, 36);
+                if (!channels.size) idle = global.setTimeout(function () {
+                    idle = null;
+                    if (!channels.size) { close(false); if (retry !== null) { global.clearTimeout(retry); retry = null; } }
+                }, 30000);
+            };
+        }
+        function catalog(uid) {
+            var owned = uid && users.get(uid);
+            if (!owned || !allowed()) return null;
+            var c = config(), key = uid + '|' + c.get();
+            if (cache.has(key)) return cache.get(key);
+            var merged = new Map();
+            owned.forEach(function (id) {
+                var map = sets.get(id);
+                if (map) map.forEach(function (item, code) { if (item && !merged.has(code)) merged.set(code, item); });
+            });
+            var filtered = c.catalog(merged);
+            var result = filtered.size ? core.snapshot(new Map(), filtered) : null;
+            cache.set(key, result);
+            return result;
+        }
+        return {
+            watch: watch, catalog: catalog,
+            subscribe: function (fn) { listeners.add(fn); return function () { listeners.delete(fn); }; },
+            revision: function () { return revision; }
+        };
+    }());
+
     function initialize(require) {
         if (runtime) return runtime;
         if (valid.size !== 3) return null;
@@ -1664,7 +1894,7 @@
         if (!React.createContext || !React.useSyncExternalStore || typeof segment !== 'function' ||
                 typeof useCheermotes !== 'function' || typeof useShift !== 'function' ||
                 typeof CoreImage !== 'function') return null;
-        var Channel = React.createContext(''), Images = React.createContext(new Map());
+        var Channel = React.createContext(''), Images = React.createContext(new Map()), Sender = React.createContext('');
         // These are the same two contexts read by the original EmotePart.
         var useDisplaySettings = animation && require(3671).useChatDisplaySettings;
         var useRowAnimates = animation && require(3876).useChatRowAnimates;
@@ -1781,7 +2011,7 @@
             });
         }
 
-        runtime = {React: React, Channel: Channel, Images: Images, catalogs: getCatalogs(),
+        runtime = {React: React, Native: Native, Channel: Channel, Images: Images, Sender: Sender, catalogs: getCatalogs(),
             segment: segment, useCheermotes: useCheermotes, StaticImage: StaticImage, AnimatedImage: AnimatedImage,
             visibility: visibility, WebPView: WebPView};
         return runtime;
@@ -1796,8 +2026,15 @@
             exports.ChatMessageRow = React.memo(function ChannelRow(props) {
                 var source = props.message && props.message.sourceRoomID;
                 var id = core.channel(source || props.channelID);
+                var sender = core.channel(props.message && props.message.userId);
+                var policy = global.__bttv32SettingsParity;
+                var stv = React.useSyncExternalStore(policy.subscribe, function () {
+                    return policy.enabled('7tv') && (policy.get() & 2048) !== 0;
+                });
+                React.useEffect(function () { return stv ? personal.watch(id) : undefined; }, [id, stv]);
                 // A context provider adds no native view and preserves the entire stock row.
-                return React.createElement(r.Channel.Provider, {value: id}, React.createElement(OriginalRow, props));
+                return React.createElement(r.Channel.Provider, {value: id}, React.createElement(r.Sender.Provider,
+                    {value: sender}, React.createElement(OriginalRow, props)));
             });
         } else if (id === 3873) {
             var OriginalBody = exports.MessageBody;
@@ -1807,6 +2044,10 @@
                 var scope = React.useMemo(function () { return r.catalogs.scope(channel); }, [channel]);
                 var catalog = React.useSyncExternalStore(scope.subscribe, scope.getSnapshot);
                 var lookup = r.useCheermotes();
+                var sender = React.useContext(r.Sender);
+                var personalRevision = React.useSyncExternalStore(personal.subscribe, personal.revision);
+                var own = React.useMemo(function () { return personal.catalog(sender); },
+                    [sender, personalRevision, catalog]);
                 var plan = React.useMemo(function () {
                     var stock = {emotes: props.emotes, images: new Map()};
                     if (typeof props.body !== 'string' || !Array.isArray(props.emotes) ||
@@ -1815,20 +2056,27 @@
                     try {
                         var segments = r.segment(props.body, props.emotes, props.mentionContext,
                             {lookup: lookup, hasBits: props.hasBits}, props.moderatedRanges, props.maskedRanges);
-                        return core.augment(props.body, props.emotes, segments, catalog);
+                        return core.augment(props.body, props.emotes, segments, catalog, own);
                     } catch (unavailable) { return stock; }
                 }, [props.body, props.emotes, props.mentionContext, props.hasBits, props.moderatedRanges,
-                    props.maskedRanges, props.strikethrough, lookup, catalog]);
+                    props.maskedRanges, props.strikethrough, lookup, catalog, own]);
                 var press = props.onPressEmote;
                 var guarded = React.useMemo(function () {
                     if (typeof press !== 'function') return press;
                     return function (id) {
                         if (typeof id === 'string' && id.startsWith('bttv32:')) {
+                            // A Twitch emote with an overlay keeps Twitch's emote card.
+                            var stacked = plan.images.get(id);
+                            if (stacked && stacked.stack && !stacked.base) {
+                                var args = Array.prototype.slice.call(arguments);
+                                args[0] = stacked.baseId;
+                                return press.apply(this, args);
+                            }
                             return;
                         }
                         return press.apply(this, arguments);
                     };
-                }, [press
+                }, [press, plan.images
                 ]);
                 var next = plan.emotes === props.emotes ? props :
                     Object.assign({}, props, {emotes: plan.emotes, onPressEmote: guarded});
@@ -1844,6 +2092,27 @@
                         return null;
                     }
                     return React.createElement(OriginalEmote, props);
+                }
+                if (item.stack) {
+                    var Native = r.Native, width = 0, layers = [];
+                    if (item.base) {
+                        width = inlineSize(item.base.width, item.base.height).width;
+                        layers.push(React.createElement(item.base.animated ? r.AnimatedImage : r.StaticImage, {
+                            key: 'base|' + item.base.url, item: item.base, forceStatic: props.forceStatic,
+                            textFontSize: props.textFontSize, overhang: props.overhang}));
+                    } else {
+                        layers.push(React.createElement(OriginalEmote, Object.assign({}, props, {key: 'base', emoteId: item.baseId})));
+                    }
+                    item.overlays.forEach(function (overlay, n) {
+                        width = Math.max(width, inlineSize(overlay.width, overlay.height).width);
+                        layers.push(React.createElement(Native.View, {key: 'zw' + n + '|' + overlay.url, pointerEvents: 'none',
+                            style: {position: 'absolute', left: 0, right: 0, top: 0, bottom: 0,
+                                alignItems: 'center', justifyContent: 'center'}},
+                            React.createElement(overlay.animated ? r.AnimatedImage : r.StaticImage, {item: overlay,
+                                forceStatic: props.forceStatic, textFontSize: props.textFontSize, overhang: props.overhang})));
+                    });
+                    return React.createElement(Native.View, {style: {minWidth: width, alignItems: 'center',
+                        justifyContent: 'center'}}, layers);
                 }
                 // Synthetic artwork handles its own tap without invoking Twitch's emote callback.
                 var View = item.animated ? r.AnimatedImage : r.StaticImage;

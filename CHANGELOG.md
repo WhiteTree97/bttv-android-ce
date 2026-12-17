@@ -2,6 +2,19 @@
 
 # Unreleased (master)
 
+# 0.48.1-beta
+- 7TV zero-width (overlay) emotes: an overlay emote such as `PETPET` or `SnowTime` written after
+  another emote (Twitch, BTTV, FFZ or 7TV) is drawn on top of it, up to four overlays per emote. On
+  its own it is shown as a normal emote. BTTV's overlay emotes (`SantaHat`, `TopHat`, `IceCold`,
+  `SoSnowy`, `ReinDeer`, `CandyCane`, `cvMask`, `cvHazmat`) work the same way.
+- 7TV personal emotes: the personal emote set of a 7TV subscriber is shown on that chatter's own
+  messages in any channel. BTTV CE listens to the 7TV event service for the channel you are watching
+  and loads a chatter's set when 7TV announces it.
+- New switches in BTTV CE Settings → Emotes: 7TV Zero-Width Emotes and 7TV Personal Emotes (both on
+  by default; both need 7TV Emotes on).
+- Same app and signing identity: installs over 0.48.0-beta and earlier and keeps your login and
+  settings; the in-app update card offers this release.
+
 # 0.48.0-beta
 - Update to Twitch 32.5.0 (Android 9+, ARM64 and ARMv7).
 - Same app and signing identity: installs over 0.47.0-beta and earlier and keeps your login and

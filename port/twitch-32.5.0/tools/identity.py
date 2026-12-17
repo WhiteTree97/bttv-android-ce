@@ -11,7 +11,7 @@ Applies the identity of the published BTTV CE lineage (31.2-based 0.44.2-beta) t
   that Android keys on the package: provider authorities, the signature-level receiver permission
   and the Amazon login callback host (the same set as the 31.2 AndroidManifest.xml.patch, plus the
   32.0 CrossAppContextProvider authority). Component class names are left untouched.
-* versionCode 3205006 -> 1208000380 and versionName 32.5.0 -> 0.48.0-beta (32.0 port: 3200006 -> 1208000350, 0.45.0-beta).
+* versionCode 3205006 -> 1208000381 and versionName 32.5.0 -> 0.48.1-beta (32.0 port: 3200006 -> 1208000350, 0.45.0-beta).
 * one new uses-permission android.permission.REQUEST_INSTALL_PACKAGES (Android's installer prompt
   for the in-app updater; 31.2 declared the same permission).
 * resources.arsc package name, as in the published 31.2 release (same length-fixed field).
@@ -25,8 +25,8 @@ OLD = 'tv.twitch.android.app'
 NEW = 'tv.twitch.bttvandroid.app'
 STOCK_CODE = 3205006
 STOCK_NAME = '32.5.0'
-VERSION_CODE = 1208000380
-VERSION_NAME = '0.48.0-beta'
+VERSION_CODE = 1208000381
+VERSION_NAME = '0.48.1-beta'
 LABEL = 'BTTV CE'
 APP_NAME = 0x7F1500EE  # @string/app_name in 32.5.0 (32.4.0: 0x7F1500F6)
 LANDING = 'tv.twitch.android.feature.viewer.landing.ViewerLandingActivity'

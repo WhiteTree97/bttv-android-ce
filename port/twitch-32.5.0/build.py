@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build BTTV Android CE 0.48.0-beta from Twitch 32.5.0 (unsigned APK).
+"""Build BTTV Android CE 0.48.1-beta from Twitch 32.5.0 (unsigned APK).
 
 Inputs (pinned by SHA-256 in inputs.json; nothing is downloaded):
   * a Twitch 32.5.0 (3205006) bundle (.apkm or any ZIP) whose base, arm64-v8a, armeabi-v7a, xxhdpi
@@ -109,6 +109,7 @@ def main():
         name = f.relative_to(DATA).as_posix()
         check(f, pins['data'][name], 'data/' + name)
     work.mkdir(parents=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
 
     # 1. splits and merge
     splits = work / 'splits'
@@ -134,6 +135,7 @@ def main():
         (work / 'index.android.bundle').write_bytes(z.read('assets/index.android.bundle'))
     py('repin_gate.py', ce / 'smali_classes7/bttv/port/TimestampAssets.smali', work / 'index.android.bundle')
     py('set_ce_version.py', ce, pins['previousVersion'], pins['version'])
+    py('settings_0481.py', ce)
     py('apply_hooks.py', DATA / 'hooks-32.5.0.json', new, hooked)
 
     # 4. DEX
@@ -163,7 +165,7 @@ def main():
     actual = sha(output)
     print('output', output, actual)
     if actual != pins['expectedUnsigned'].upper():
-        raise SystemExit('output differs from the published build (expected %s)' % pins['expectedUnsigned'])
+        raise SystemExit('output differs from the expected build (expected %s)' % pins['expectedUnsigned'])
     print('PASS: identical to the published unsigned build. Sign it with sign.ps1 or apksigner.')
 
 
