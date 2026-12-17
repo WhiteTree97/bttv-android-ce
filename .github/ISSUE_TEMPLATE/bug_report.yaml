@@ -32,7 +32,7 @@ body:
     attributes:
       label: BTTV Android CE version
       description: You find this in the App's settings below the Twitch version code
-      placeholder: e.g. 0.44.0-beta (include the versionCode if available)
+      placeholder: e.g. 0.48.1-beta (include the versionCode if available)
     validations:
       required: false
   - type: input
