@@ -9,7 +9,7 @@
 
 **BTTV Android CE** is an unofficial, independently community-maintained
 continuation of [BTTV Android][upstream-project], based on **Twitch 32.5.0**
-(since 0.48.0-beta). It adds BetterTTV, FrankerFaceZ and 7TV emotes to the Twitch Android
+(current release: 0.48.1-beta). It adds BetterTTV, FrankerFaceZ and 7TV emotes to the Twitch Android
 Mobile<sup><a href="#no-tv">1</a></sup> app. It is not an official upstream BTTV
 release and is not endorsed by the original maintainers.
 
